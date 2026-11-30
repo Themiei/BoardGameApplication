@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
@@ -191,6 +192,39 @@ private fun NameDialog(state :NameDialogState,
     )
 }
 
+@Composable
+private fun DeleteNameDialog(collection : GameCollection,
+                             onConfirm : () -> Unit,
+                             onDismiss : () -> Unit){
+
+    val name = collection.name
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete Collection?") },
+        text = {
+            Text("$name will be deleted. The games will stay in your other collections")
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm
+            ){
+                ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                Text("Delete")
+            }
+        },
+
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss
+            ){
+                Text("Cancel")
+            }
+        }
+
+
+    )
+
+}
 private fun nameErrorMessage(error : NameError) : String = when (error){
     NameError.BLANK -> "Name cannot be empty"
     NameError.TAKEN -> "Name has already been taken"
@@ -257,12 +291,14 @@ fun CollectionsList(
 @Composable
 private fun CollectionsListPreview() {
     ScaffoldingTheme(darkTheme = false, dynamicColor = false) {
+
         CollectionsList(
             summaries = previewSummaries,
             onOpen = {},
             onRename = {},
             onDelete = {}
         )
+
     }
 }
 @Composable
@@ -270,6 +306,7 @@ fun CollectionsScreen(modifier: Modifier = Modifier) {
     val viewModel: CollectionsViewModel = viewModel(factory = CollectionsViewModel.Factory)
     val collections by viewModel.collections.collectAsState()
     val dialog by viewModel.dialog.collectAsState()
+    val pendingDelete by viewModel.pendingDelete.collectAsState()
 
     if (dialog.isOpen) {
         NameDialog(
@@ -280,11 +317,26 @@ fun CollectionsScreen(modifier: Modifier = Modifier) {
         )
     }
 
-    CollectionsList(
-        summaries = collections,
-        onOpen = { },
-        onRename = viewModel::openRenameDialog,
-        onDelete = viewModel::requestDelete,
-        modifier = modifier
-    )
+    pendingDelete?.let()
+    {
+        DeleteNameDialog(it, viewModel::confirmDelete, viewModel::cancelDelete)
+    }
+
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(onClick = viewModel::openCreateDialog) {
+                Icon(Icons.Default.Add,
+                    contentDescription = "New collection")
+            }
+        }
+    ) { padding ->
+        CollectionsList(
+            summaries = collections,
+            onOpen = { },
+            onRename = viewModel::openRenameDialog,
+            onDelete = viewModel::requestDelete,
+            modifier = modifier.padding(padding)
+        )
+    }
+
 }
