@@ -1,4 +1,4 @@
-package com.nyp.scaffoldingapp.data.model
+package com.nyp.scaffoldingapp.data.model.collections
 
 
 data class GameCollection(

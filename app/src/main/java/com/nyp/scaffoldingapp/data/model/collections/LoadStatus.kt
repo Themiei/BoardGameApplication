@@ -1,4 +1,4 @@
-package com.nyp.scaffoldingapp.data.model
+package com.nyp.scaffoldingapp.data.model.collections
 
 import org.json.JSONException
 import java.io.IOException
@@ -9,7 +9,7 @@ import java.net.UnknownHostException
 sealed interface LoadStatus {
     object Loading : LoadStatus
     object Ready : LoadStatus
-    class Failed(val reason : ErrorStatus) : LoadStatus
+    data class Failed(val reason : ErrorStatus) : LoadStatus
 
 }
 
