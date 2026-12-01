@@ -36,7 +36,7 @@ fun CollectionsNavHost(navController: NavHostController) {
             arguments = listOf(navArgument(CollectionsRoutes.ARG_COLLECTION_ID) { type = NavType.IntType })
         ) { entry ->
             val id = entry.arguments?.getInt(CollectionsRoutes.ARG_COLLECTION_ID) ?: return@composable
-            CollectionDetailPlaceholder(collectionId = id, onBack = { navController.popBackStack() })
+            CollectionDetailScreen(collectionId = id, onBack = { navController.popBackStack() })
         }
     }
 }

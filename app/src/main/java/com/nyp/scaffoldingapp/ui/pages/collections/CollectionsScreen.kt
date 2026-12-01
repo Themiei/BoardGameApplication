@@ -416,18 +416,6 @@ private fun CollectionsSkeleton(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-fun CollectionDetailPlaceholder(collectionId : Int, onBack : () -> Unit){
-    val viewModel: CollectionDetailViewModel =
-        viewModel(factory = CollectionDetailViewModel.factory(collectionId))
-
-    Column(){
-        Text("Collection $collectionId")
-        Button(onClick = onBack){
-            Text("Back")
-        }
-    }
-}
 
 fun gameRowSubtitle(row : GameRowData) : String{
     val days = DateUtils.getRelativeTimeSpanString(row.dateAdded,
