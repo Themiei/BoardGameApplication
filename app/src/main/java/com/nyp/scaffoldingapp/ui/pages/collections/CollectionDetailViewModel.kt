@@ -15,23 +15,59 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import com.nyp.scaffoldingapp.data.model.collections.CollectionData
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 class CollectionDetailViewModel private constructor(
     private val repo: CollectionRepository,
     private val collectionId: Int
 ) : ViewModel() {
 
-    val state: StateFlow<CollectionDetailState> = repo.data.map { snapshot ->
+    val state: StateFlow<CollectionDetailState> =
+        repo.data.map(::buildState)
+            .stateIn(viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                buildState(repo.data.value))
+
+    private val ref = MutableStateFlow<GameRef?>(null)
+    val lastRemoved : StateFlow<GameRef?> = ref.asStateFlow()
+
+    fun removeGame(game : GameRef){
+        repo.removeGameFromCollection(game.id, collectionId)
+        ref.update{repo.data.value.games.find{it.id == game.id}}
+    }
+
+    fun undoRemove(){
+        val game = ref.value ?: return
+        repo.addGameToCollection(game, collectionId)
+        clearLastRemoved()
+    }
+
+    fun clearLastRemoved(){
+        ref.update{null}
+    }
+    companion object {
+        fun factory(collectionId: Int): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = this[APPLICATION_KEY] as BoardGameApp
+                CollectionDetailViewModel(app.collectionRepository, collectionId)
+            }
+        }
+    }
+
+    private fun buildState(snapshot: CollectionData): CollectionDetailState {
+
         val collection = snapshot.collection.find { it.id == collectionId }
-            ?: return@map CollectionDetailState.NotFound
+            ?: return CollectionDetailState.NotFound
 
         val rows = snapshot.membership
             .filter { it.collectionID == collectionId }
             .mapNotNull { m ->
-                val game = snapshot.games.find{
+                val game = snapshot.games.find {
                     it.id == m.gameID
-                } ?:
-                return@mapNotNull null
+                } ?: return@mapNotNull null
 
                 GameRowData(
                     game = game,
@@ -44,16 +80,7 @@ class CollectionDetailViewModel private constructor(
             }
             .sortedByDescending { it.dateAdded }
 
-        CollectionDetailState.Content(collection, rows)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CollectionDetailState.NotFound)
-
-    companion object {
-        fun factory(collectionId: Int): ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val app = this[APPLICATION_KEY] as BoardGameApp
-                CollectionDetailViewModel(app.collectionRepository, collectionId)
-            }
-        }
+        return CollectionDetailState.Content(collection, rows)
     }
 
 }
@@ -64,4 +91,6 @@ sealed interface CollectionDetailState {
     data class Content(val collection: GameCollection, val games: List<GameRowData>) : CollectionDetailState
     data object NotFound : CollectionDetailState
 }
+
+
 
