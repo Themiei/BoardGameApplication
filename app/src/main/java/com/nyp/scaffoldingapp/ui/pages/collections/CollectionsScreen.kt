@@ -28,10 +28,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
+
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+
 import com.nyp.scaffoldingapp.data.model.collections.CollectionType
 import com.nyp.scaffoldingapp.data.model.collections.ErrorStatus
 import com.nyp.scaffoldingapp.data.model.collections.GameCollection
@@ -132,9 +134,14 @@ fun ThumbnailStrip(urls : List<String>){
 
             urls.forEach()
             {
-                Box(modifier = Modifier.size(40.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant))
+                AsyncImage(
+                    model = it,
+                    contentDescription = null,
+                    placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
+                    error = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp))
+                )
             }
 
         }
