@@ -1,5 +1,6 @@
 package com.nyp.scaffoldingapp.ui.pages.collections
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -18,15 +19,19 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.nyp.scaffoldingapp.data.model.collections.CollectionType
 import com.nyp.scaffoldingapp.data.model.collections.ErrorStatus
 import com.nyp.scaffoldingapp.data.model.collections.GameCollection
@@ -158,7 +163,10 @@ private fun NameDialog(state :NameDialogState,
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { if(renaming) Text("Renaming Collection") else Text("Creating Collection") },
+        title = { if(renaming)
+            Text("Renaming Collection")
+        else
+            Text("Creating Collection") },
         text = {
             OutlinedTextField(
                 value = state.text,
@@ -305,7 +313,8 @@ private fun CollectionsListPreview() {
     }
 }
 @Composable
-fun CollectionsScreen(onOpenCollection: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun CollectionsScreen(onOpenCollection: (Int) -> Unit,
+                      modifier: Modifier = Modifier) {
     val viewModel: CollectionsViewModel = viewModel(factory = CollectionsViewModel.Factory)
     val collections by viewModel.collections.collectAsState()
     val dialog by viewModel.dialog.collectAsState()
@@ -417,5 +426,19 @@ fun CollectionDetailPlaceholder(collectionId : Int, onBack : () -> Unit){
         Button(onClick = onBack){
             Text("Back")
         }
+    }
+}
+
+fun gameRowSubtitle(row : GameRowData) : String{
+    val days = DateUtils.getRelativeTimeSpanString(row.dateAdded,
+        System.currentTimeMillis(),
+        DateUtils.DAY_IN_MILLIS)
+
+    val plays = row.playCount
+
+    return when {
+        plays > 1 -> "Added $days : $plays Plays"
+        plays == 1 -> "Added $days : $plays Play"
+        else -> "Added $days : No Plays Yet"
     }
 }

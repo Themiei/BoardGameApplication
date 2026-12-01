@@ -31,22 +31,22 @@ class CollectionDetailViewModel private constructor(
                 SharingStarted.WhileSubscribed(5_000),
                 buildState(repo.data.value))
 
-    private val ref = MutableStateFlow<GameRef?>(null)
-    val lastRemoved : StateFlow<GameRef?> = ref.asStateFlow()
+    private val _lastRemoved = MutableStateFlow<GameRef?>(null)
+    val lastRemoved : StateFlow<GameRef?> = _lastRemoved.asStateFlow()
 
     fun removeGame(game : GameRef){
         repo.removeGameFromCollection(game.id, collectionId)
-        ref.update{repo.data.value.games.find{it.id == game.id}}
+        _lastRemoved.value = game
     }
 
     fun undoRemove(){
-        val game = ref.value ?: return
+        val game = _lastRemoved.value ?: return
         repo.addGameToCollection(game, collectionId)
         clearLastRemoved()
     }
 
     fun clearLastRemoved(){
-        ref.update{null}
+        _lastRemoved.update{null}
     }
     companion object {
         fun factory(collectionId: Int): ViewModelProvider.Factory = viewModelFactory {
