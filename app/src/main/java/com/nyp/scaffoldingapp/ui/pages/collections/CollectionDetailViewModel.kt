@@ -59,14 +59,14 @@ class CollectionDetailViewModel private constructor(
 
     private fun buildState(snapshot: CollectionData): CollectionDetailState {
 
-        val collection = snapshot.collection.find { it.id == collectionId }
+        val collection = snapshot.collections.find { it.id == collectionId }
             ?: return CollectionDetailState.NotFound
 
-        val rows = snapshot.membership
-            .filter { it.collectionID == collectionId }
+        val rows = snapshot.memberships
+            .filter { it.collectionId == collectionId }
             .mapNotNull { m ->
                 val game = snapshot.games.find {
-                    it.id == m.gameID
+                    it.id == m.gameId
                 } ?: return@mapNotNull null
 
                 GameRowData(

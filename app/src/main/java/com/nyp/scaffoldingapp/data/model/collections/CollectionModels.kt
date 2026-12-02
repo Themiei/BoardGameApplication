@@ -8,15 +8,15 @@ data class GameCollection(
 
 data class GameRef(val id : Int,
                    val name : String,
-                   val thumbNailURL : String)
+                   val thumbnailURL : String)
 
-data class Membership(val collectionID : Int,
-                      val gameID : Int,
+data class Membership(val collectionId : Int,
+                      val gameId : Int,
                       val dateAdded : Long)
 
-data class CollectionData(val collection : List<GameCollection> = emptyList(),
+data class CollectionData(val collections : List<GameCollection> = emptyList(),
                           val games : List<GameRef> = emptyList(),
-                          val membership : List<Membership> = emptyList(),
+                          val memberships : List<Membership> = emptyList(),
                           val playSessions : List<PlaySession> = emptyList())
 data class PlaySession(
     val id : Int,
@@ -27,9 +27,9 @@ data class PlaySession(
     val winner : String?
 )
 enum class CollectionType{
-    Owned,
-    Wishlist,
-    Custom
+    OWNED,
+    WISHLIST,
+    CUSTOM
 }
 
 enum class PlayError{

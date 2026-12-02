@@ -12,11 +12,8 @@ object CollectionsRoutes {
     const val OVERVIEW = "collections"
     const val DETAIL = "collection/{collectionId}"
     const val ARG_COLLECTION_ID = "collectionId"
-
     const val GAME = "game/{gameId}"
-
     const val LOG_PLAY = "game/{gameId}/log"
-
     const val ARG_GAME_ID = "gameId"
 
     fun game(gameId: Int) = "game/$gameId"

@@ -31,10 +31,10 @@ class CollectionsViewModel private constructor(private val repo : CollectionRepo
         }
     }
     val collections : StateFlow<List<CollectionSummary>> = repo.data.map{snapshot ->
-        snapshot.collection.map{
+        snapshot.collections.map{
             col ->
             val gamesIn = snapshot.gamesIn(col.id)
-            val thumbnailList : List<String> = gamesIn.take(3).flatMap{ listOf(it.thumbNailURL) }
+            val thumbnailList : List<String> = gamesIn.take(3).flatMap{ listOf(it.thumbnailURL) }
             CollectionSummary(col, gamesIn.count(), thumbnailList)
         }.sortedBy{it.collection.type}}
         .stateIn(viewModelScope,

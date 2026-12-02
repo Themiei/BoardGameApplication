@@ -136,7 +136,7 @@ fun CollectionDetailScreen(collectionId: Int, onBack: () -> Unit, onOpenGame: (I
                             ) {
                                 GameRow(
                                     name = row.game.name,
-                                    thumbnailUrl = row.game.thumbNailURL,
+                                    thumbnailUrl = row.game.thumbnailURL,
                                     subtitle = gameRowSubtitle(row),
                                     onClick = { onOpenGame(row.game.id) }
                                 )

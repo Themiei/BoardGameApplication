@@ -15,6 +15,8 @@ import androidx.navigation.compose.rememberNavController
 import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsScreen
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
+import com.nyp.scaffoldingapp.UserApi
+
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 
 /**
@@ -86,4 +88,5 @@ fun AppScaffold() {
             }
         }
     }
+    //val memberships = UserApi.fetchData("users", 1, "memberships", ::parseMembership)
 }
