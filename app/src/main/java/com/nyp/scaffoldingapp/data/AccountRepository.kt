@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.coroutines.cancellation.CancellationException
 
-class AccountRepository(private val loader: suspend (userId: Int) -> List<Account>){
+class AccountRepository(private val loader: suspend () -> List<Account>){
 
     private val accounts = MutableStateFlow<List<Account>>(emptyList())
     private val selectedId = MutableStateFlow<Int?>(null)
@@ -76,7 +76,7 @@ class AccountRepository(private val loader: suspend (userId: Int) -> List<Accoun
         status.value = LoadStatus.Loading
 
         try {
-            val loaded = loader(userId)
+            val loaded = loader()
             accounts.value = loaded
             status.value = LoadStatus.Ready
 

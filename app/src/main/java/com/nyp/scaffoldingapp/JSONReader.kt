@@ -118,6 +118,31 @@ object UserApi {
         }
 
     }
+
+    suspend fun loadAccounts() : List<Account> = withContext(Dispatchers.IO){
+        val connection =
+            (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+            }
+
+        try {
+            val body = connection.inputStream.bufferedReader().use {
+                it.readText()
+            }
+            val json = JSONObject(body)
+            val users = json.getJSONArray("users").let {array ->
+                (0 until array.length()).map {
+                    parseAccount(array.getJSONObject(it))
+                }
+            }
+
+            return@withContext users
+        } finally {
+            connection.disconnect()
+        }
+    }
 }
 
 // Parse CollectionData
