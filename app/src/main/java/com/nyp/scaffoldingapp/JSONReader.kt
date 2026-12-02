@@ -5,18 +5,18 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.*
-import coil.compose.rememberAsyncImagePainter
-import com.nyp.scaffoldingapp.data.dataClasses.*
+
+import com.nyp.scaffoldingapp.data.model.CollectionData
+import com.nyp.scaffoldingapp.data.model.GameCollection
+import com.nyp.scaffoldingapp.data.model.CollectionType
+import com.nyp.scaffoldingapp.data.model.GameRef
+import com.nyp.scaffoldingapp.data.model.PlaySession
+import com.nyp.scaffoldingapp.data.model.Membership
 
 object UserApi {
 
-    private const val ENDPOINT = "https://bg-application-rendell-nepomuceno.bopbee.app"
+    private const val ENDPOINT =
+        "https://bg-application-rendell-nepomuceno.bopbee.app"
 
     private const val TIMEOUT_MS = 10_000
 
@@ -81,26 +81,66 @@ object UserApi {
         return result
     }
 
-    fun parsePlay(json: JSONObject) = Play(
+    // Parse CollectionData
+    fun parseCollectionData(json: JSONObject) = CollectionData(
+
+        collection = json.getJSONArray("collection").let { array ->
+            (0 until array.length()).map {
+                parseGameCollection(array.getJSONObject(it))
+            }
+        },
+
+        games = json.getJSONArray("games").let { array ->
+            (0 until array.length()).map {
+                parseGame(array.getJSONObject(it))
+            }
+        },
+
+        membership = json.getJSONArray("membership").let { array ->
+            (0 until array.length()).map {
+                parseMembership(array.getJSONObject(it))
+            }
+        },
+
+        playSessions = json.getJSONArray("playSessions").let { array ->
+            (0 until array.length()).map {
+                parsePlay(array.getJSONObject(it))
+            }
+        }
+    )
+
+    // Parse GameCollection
+    fun parseGameCollection(json: JSONObject) = GameCollection(
+        id = json.getInt("id"),
+        name = json.getString("name"),
+        type = CollectionType.valueOf(json.getString("type"))
+    )
+
+    // Parse PlaySession
+    fun parsePlay(json: JSONObject) = PlaySession(
         id = json.getInt("id"),
         gameId = json.getInt("gameId"),
         datePlayed = json.getLong("datePlayed"),
         durationMinutes = json.getInt("durationMinutes"),
         players = json.getJSONArray("players").let { array ->
-            (0 until array.length()).map { array.getString(it) }
+            (0 until array.length()).map {
+                array.getString(it)
+            }
         },
         winner = json.getString("winner")
     )
 
+    // Parse Membership
     fun parseMembership(json: JSONObject) = Membership(
-        collectionId = json.getInt("collectionId"),
-        gameId = json.getInt("gameId"),
+        collectionID = json.getInt("collectionID"),
+        gameID = json.getInt("gameID"),
         dateAdded = json.getLong("dateAdded")
     )
 
-    fun parseGame(json: JSONObject) = Game(
+    // Parse Game
+    fun parseGame(json: JSONObject) = GameRef(
         id = json.getInt("id"),
         name = json.getString("name"),
-        thumbnailUrl = json.getString("thumbnailUrl")
+        thumbNailURL = json.getString("thumbNailURL")
     )
 }
