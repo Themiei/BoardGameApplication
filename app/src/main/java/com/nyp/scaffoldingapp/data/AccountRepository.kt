@@ -8,37 +8,48 @@ import com.nyp.scaffoldingapp.data.model.collections.CollectionData
 import com.nyp.scaffoldingapp.data.model.collections.LoadStatus
 import com.nyp.scaffoldingapp.data.model.collections.reasonFor
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.coroutines.cancellation.CancellationException
 
 class AccountRepository(private val loader: suspend () -> List<Account>){
 
-    private val accounts = MutableStateFlow<List<Account>>(emptyList())
-    private val selectedId = MutableStateFlow<Int?>(null)
-    private val status = MutableStateFlow<LoadStatus>(LoadStatus.Loading)
+    private val _accounts = MutableStateFlow<List<Account>>(emptyList())
+    val accounts : StateFlow<List<Account>> = _accounts.asStateFlow()
+    private val _selectedId = MutableStateFlow<Int?>(null)
+    val selectedId : StateFlow<Int?> = _selectedId.asStateFlow()
+    private val _status = MutableStateFlow<LoadStatus>(LoadStatus.Loading)
+    val status : StateFlow<LoadStatus> = _status.asStateFlow()
+
+    companion object {
+        const val MIN_NAME_LENGTH = 2
+        const val MAX_NAME_LENGTH = 20
+    }
 
     fun selectId(id : Int){
-        selectedId.update{id}
+        _selectedId.update{id}
     }
 
     fun signOut(){
-        selectedId.update{null}
+        _selectedId.update{null}
     }
 
     fun validateNameDisplay(name : String) : DisplayNameError? {
+        val trim = name.trim()
 
-        if(name.isBlank())
+        if(trim.isBlank())
             return DisplayNameError.BLANK
 
-        if(name.length == 1)
+        if(trim.length == MIN_NAME_LENGTH)
             return DisplayNameError.TOO_SHORT
 
-        if(name.length > 20)
+        if(trim.length > MAX_NAME_LENGTH)
             return DisplayNameError.TOO_LONG
 
         val regex = Regex("^[a-zA-Z0-9_]+$")
 
-        if(!name.matches(regex))
+        if(!trim.matches(regex))
             return DisplayNameError.INVALID_CHARACTERS
 
         return null
@@ -50,8 +61,8 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
         if(error != null)
             return error
 
-        val account = accounts.value.find{it.id == selectedId.value}
-        accounts.update { list -> list.map {
+
+        _accounts.update { list -> list.map {
             if (it.id == id)
                 it.copy(displayName = trim)
             else
@@ -61,7 +72,7 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
     }
 
     fun setTheme(id : Int, theme : ThemeSetting){
-        accounts.update{list -> list.map {
+        _accounts.update{list -> list.map {
             if(it.id == id)
                 it.copy(theme = theme)
             else
@@ -69,16 +80,16 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
         }
     }
 
-    suspend fun load(userId : Int){
+    suspend fun load(){
         if(status.value == LoadStatus.Ready)
             return
 
-        status.value = LoadStatus.Loading
+        _status.value = LoadStatus.Loading
 
         try {
             val loaded = loader()
-            accounts.value = loaded
-            status.value = LoadStatus.Ready
+            _accounts.value = loaded
+            _status.value = LoadStatus.Ready
 
         } catch (e : CancellationException) {
 
@@ -86,7 +97,7 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
 
         } catch (e : Exception){
 
-            status.value = LoadStatus.Failed(reasonFor(e))
+            _status.value = LoadStatus.Failed(reasonFor(e))
         }
 
     }
