@@ -1,13 +1,17 @@
 package com.nyp.scaffoldingapp.data
 
-import com.nyp.scaffoldingapp.data.model.CollectionData
-import com.nyp.scaffoldingapp.data.model.GameCollection
-import com.nyp.scaffoldingapp.data.model.GameRef
-import com.nyp.scaffoldingapp.data.model.Membership
-import com.nyp.scaffoldingapp.data.model.PlaySession
-import com.nyp.scaffoldingapp.data.model.CollectionType
-import com.nyp.scaffoldingapp.data.model.NameError
-import com.nyp.scaffoldingapp.data.model.PlayError
+
+import com.nyp.scaffoldingapp.data.model.collections.CollectionData
+import com.nyp.scaffoldingapp.data.model.collections.GameCollection
+import com.nyp.scaffoldingapp.data.model.collections.GameRef
+import com.nyp.scaffoldingapp.data.model.collections.Membership
+import com.nyp.scaffoldingapp.data.model.collections.PlaySession
+import com.nyp.scaffoldingapp.data.model.collections.CollectionType
+import com.nyp.scaffoldingapp.data.model.collections.LoadStatus
+import com.nyp.scaffoldingapp.data.model.collections.NameError
+import com.nyp.scaffoldingapp.data.model.collections.PlayError
+import com.nyp.scaffoldingapp.data.model.collections.reasonFor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,22 +27,20 @@ fun CollectionData.collectionsContaining(gameID : Int) : List<GameCollection>
     val listOfCollectionIDs = membership.filter{it.gameID == gameID}.map{it.collectionID}.toSet()
     return collection.filter{it.id in listOfCollectionIDs}
 }
-class CollectionRepository {
+class CollectionRepository(private val loader: suspend (userId: Int) -> CollectionData) {
 
     private val collectionState = MutableStateFlow(CollectionData())
     val data: StateFlow<CollectionData> = collectionState.asStateFlow()
     private var collectionIDCounter : Int = 0
     private var playSessionIDCounter : Int = 0
+    private val loadStatus = MutableStateFlow<LoadStatus>(LoadStatus.Loading)
+    val status : StateFlow<LoadStatus> = loadStatus.asStateFlow()
     companion object
     {
         const val MAX_PLAY_MINUTES = 1440
     }
 
-    init {
-        val wishlist = GameCollection(nextCollectionID(), "Wishlist", CollectionType.Wishlist)
-        val owned = GameCollection(nextCollectionID(), "Owned", CollectionType.Owned)
-        collectionState.update { it.copy(collection = listOf(wishlist, owned)) }
-    }
+
 
     fun createCollection(name : String) : NameError? {
         val result = validateCollectionName(name)
@@ -249,6 +251,45 @@ class CollectionRepository {
     {
         return winner?.trim()?.takeIf{it.isNotEmpty()}
     }
+
+    suspend fun load(userId : Int)
+    {
+        if(loadStatus.value == LoadStatus.Ready)
+            return
+
+        loadStatus.value = LoadStatus.Loading
+
+        try{
+            val loaded = loader(userId)
+
+            collectionIDCounter = (loaded.collection.maxOfOrNull { it.id } ?: -1) + 1
+            playSessionIDCounter = (loaded.playSessions.maxOfOrNull { it.id } ?: -1) + 1
+
+            val missingBuiltIns = buildList {
+                if (loaded.collection.none { it.type == CollectionType.Owned })
+                    add(GameCollection(nextCollectionID(), "Owned", CollectionType.Owned))
+                if (loaded.collection.none { it.type == CollectionType.Wishlist })
+                    add(GameCollection(nextCollectionID(), "Wishlist", CollectionType.Wishlist))
+            }
+
+            collectionState.value = loaded.copy(collection = loaded.collection + missingBuiltIns)
+
+            loadStatus.value = LoadStatus.Ready
+        } catch (e : CancellationException)
+        {
+
+            throw e
+
+        } catch (e : Exception)
+        {
+
+            loadStatus.value = LoadStatus.Failed(reasonFor(e))
+
+        }
+
+
+    }
+
 
 
 }

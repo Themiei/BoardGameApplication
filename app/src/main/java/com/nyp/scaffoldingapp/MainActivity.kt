@@ -2,6 +2,7 @@ package com.nyp.scaffoldingapp
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.annotation.DrawableRes
@@ -10,11 +11,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.navigation.compose.rememberNavController
 import com.nyp.scaffoldingapp.ui.pages.*
-//import com.nyp.scaffoldingapp.ui.pages.collections.Page4
+import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsScreen
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.UserApi
 import com.nyp.scaffoldingapp.UserApi.parseMembership
+import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 
 /**
  * The four bottom tabs. An enum keeps the list in one place — add a tab here
@@ -24,7 +27,7 @@ enum class Tab(val label: String, @DrawableRes val icon: Int) {
     PAGE1("Page 1", R.drawable.ic_home),
     PAGE2("Page 2", R.drawable.ic_email),
     PAGE3("Page 3", R.drawable.ic_list),
-    //PAGE4("Page 4", R.drawable.ic_star)
+    PAGE4("Page 4", R.drawable.ic_star)
 }
 
 class MainActivity : ComponentActivity() {
@@ -42,6 +45,12 @@ class MainActivity : ComponentActivity() {
 fun AppScaffold() {
     // rememberSaveable, not remember: the selected tab must survive a rotation.
     var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
+    val collectionsNav = rememberNavController()
+
+    BackHandler(enabled = selectedTab != Tab.PAGE1)
+    {
+        selectedTab = Tab.PAGE1
+    }
 
     Scaffold(
         bottomBar = {
@@ -73,7 +82,9 @@ fun AppScaffold() {
                 Tab.PAGE1 -> Page1()
                 Tab.PAGE2 -> Page2()
                 Tab.PAGE3 -> Page3()
-                //Tab.PAGE4 -> Page4()
+                Tab.PAGE4 -> CollectionsNavHost(collectionsNav)
+
+
             }
         }
     }

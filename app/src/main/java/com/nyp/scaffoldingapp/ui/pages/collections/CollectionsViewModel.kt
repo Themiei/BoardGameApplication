@@ -8,21 +8,28 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.nyp.scaffoldingapp.data.CollectionRepository
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import com.nyp.scaffoldingapp.BoardGameApp
-import com.nyp.scaffoldingapp.data.model.GameCollection
+import com.nyp.scaffoldingapp.data.model.collections.GameCollection
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.viewModelScope
 import com.nyp.scaffoldingapp.data.gamesIn
-import com.nyp.scaffoldingapp.data.model.NameError
+import com.nyp.scaffoldingapp.data.model.collections.LoadStatus
+import com.nyp.scaffoldingapp.data.model.collections.NameError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlin.collections.emptyList
 
 class CollectionsViewModel private constructor(private val repo : CollectionRepository) : ViewModel(){
 
+    init{
+        viewModelScope.launch {
+            repo.load(USER_ID)
+        }
+    }
     val collections : StateFlow<List<CollectionSummary>> = repo.data.map{snapshot ->
         snapshot.collection.map{
             col ->
@@ -37,9 +44,15 @@ class CollectionsViewModel private constructor(private val repo : CollectionRepo
     private val _dialog = MutableStateFlow(NameDialogState())
     val dialog : StateFlow<NameDialogState> = _dialog.asStateFlow()
 
+    val status: StateFlow<LoadStatus> = repo.status
     private val _pendingDelete = MutableStateFlow<GameCollection?>(null)
     val pendingDelete = _pendingDelete.asStateFlow()
 
+    fun retry() {
+        viewModelScope.launch {
+            repo.load(USER_ID)
+        }
+    }
     fun openCreateDialog(){
         _dialog.update{
             it.copy(isOpen = true, editingId = null, text = "", error = null)
@@ -99,6 +112,7 @@ class CollectionsViewModel private constructor(private val repo : CollectionRepo
         _pendingDelete.update{null}
     }
     companion object {
+        private const val USER_ID = 1
         val Factory : ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as BoardGameApp

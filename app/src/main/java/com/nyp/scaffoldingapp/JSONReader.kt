@@ -6,12 +6,14 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 
-import com.nyp.scaffoldingapp.data.model.CollectionData
-import com.nyp.scaffoldingapp.data.model.GameCollection
-import com.nyp.scaffoldingapp.data.model.CollectionType
-import com.nyp.scaffoldingapp.data.model.GameRef
-import com.nyp.scaffoldingapp.data.model.PlaySession
-import com.nyp.scaffoldingapp.data.model.Membership
+
+
+import com.nyp.scaffoldingapp.data.model.collections.CollectionData
+import com.nyp.scaffoldingapp.data.model.collections.CollectionType
+import com.nyp.scaffoldingapp.data.model.collections.GameCollection
+import com.nyp.scaffoldingapp.data.model.collections.GameRef
+import com.nyp.scaffoldingapp.data.model.collections.Membership
+import com.nyp.scaffoldingapp.data.model.collections.PlaySession
 
 object UserApi {
 
