@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CollectionDetailScreen(collectionId: Int, onBack: () -> Unit, modifier: Modifier = Modifier, onOpenGame: (Int) -> Unit) {
+fun CollectionDetailScreen(collectionId: Int, onBack: () -> Unit, onOpenGame: (Int) -> Unit, modifier: Modifier = Modifier) {
     val viewModel: CollectionDetailViewModel =
         viewModel(factory = CollectionDetailViewModel.factory(collectionId))
     val state by viewModel.state.collectAsState()

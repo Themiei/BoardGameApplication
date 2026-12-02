@@ -8,7 +8,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 
 
-
 object CollectionsRoutes {
     const val OVERVIEW = "collections"
     const val DETAIL = "collection/{collectionId}"
@@ -36,13 +35,20 @@ fun CollectionsNavHost(navController: NavHostController) {
         startDestination = CollectionsRoutes.OVERVIEW,
 
 
-    ) {
-
+        ) {
+        composable(CollectionsRoutes.OVERVIEW) {
+            CollectionsScreen(
+                onOpenCollection = { id -> navController.navigate(CollectionsRoutes.detail(id)) }
+            )
+        }
         composable(
             route = CollectionsRoutes.DETAIL,
-            arguments = listOf(navArgument(CollectionsRoutes.ARG_COLLECTION_ID) { type = NavType.IntType })
+            arguments = listOf(navArgument(CollectionsRoutes.ARG_COLLECTION_ID) {
+                type = NavType.IntType
+            })
         ) { entry ->
-            val collectionId = entry.arguments?.getInt(CollectionsRoutes.ARG_COLLECTION_ID) ?: return@composable
+            val collectionId =
+                entry.arguments?.getInt(CollectionsRoutes.ARG_COLLECTION_ID) ?: return@composable
             CollectionDetailScreen(
                 collectionId = collectionId,
                 onBack = { navController.popBackStack() },
@@ -52,7 +58,9 @@ fun CollectionsNavHost(navController: NavHostController) {
 
         composable(
             route = CollectionsRoutes.GAME,
-            arguments = listOf(navArgument(CollectionsRoutes.ARG_GAME_ID) { type = NavType.IntType })
+            arguments = listOf(navArgument(CollectionsRoutes.ARG_GAME_ID) {
+                type = NavType.IntType
+            })
         ) { entry ->
             val gameId = entry.arguments?.getInt(CollectionsRoutes.ARG_GAME_ID) ?: return@composable
             GameDetailScreen(
@@ -63,7 +71,9 @@ fun CollectionsNavHost(navController: NavHostController) {
         }
         composable(
             route = CollectionsRoutes.LOG_PLAY,
-            arguments = listOf(navArgument(CollectionsRoutes.ARG_GAME_ID) { type = NavType.IntType })
+            arguments = listOf(navArgument(CollectionsRoutes.ARG_GAME_ID) {
+                type = NavType.IntType
+            })
         ) { entry ->
             val gameId = entry.arguments?.getInt(CollectionsRoutes.ARG_GAME_ID) ?: return@composable
             LogPlayScreen(
@@ -72,10 +82,9 @@ fun CollectionsNavHost(navController: NavHostController) {
             )
         }
     }
-    }
-
-
-    }
 }
+
+
+
 
 
