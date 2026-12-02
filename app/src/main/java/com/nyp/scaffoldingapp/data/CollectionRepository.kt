@@ -18,14 +18,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 fun CollectionData.gamesIn(collectionId: Int): List<GameRef> {
-    val gameIds = membership.filter{it.collectionID == collectionId}.map{it.gameID}.toSet()
+    val gameIds = memberships.filter{it.collectionId == collectionId}.map{it.gameId}.toSet()
     return games.filter{it.id in gameIds}
 }
 
 fun CollectionData.collectionsContaining(gameID : Int) : List<GameCollection>
 {
-    val listOfCollectionIDs = membership.filter{it.gameID == gameID}.map{it.collectionID}.toSet()
-    return collection.filter{it.id in listOfCollectionIDs}
+    val listOfCollectionIDs = memberships.filter{it.gameId == gameID}.map{it.collectionId}.toSet()
+    return collections.filter{it.id in listOfCollectionIDs}
 }
 class CollectionRepository(private val loader: suspend (userId: Int) -> CollectionData) {
 
@@ -47,8 +47,8 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
         if(result != null)
             return result
 
-        val customCollection = GameCollection(nextCollectionID(), name.trim(), CollectionType.Custom)
-        collectionState.update { it.copy(collection = it.collection + customCollection) }
+        val customCollection = GameCollection(nextCollectionID(), name.trim(), CollectionType.CUSTOM)
+        collectionState.update { it.copy(collections = it.collections + customCollection) }
         return null
 
     }
@@ -57,8 +57,8 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
         if(!isBuiltIn(id))
         {
             collectionState.update{current -> current.copy(
-                membership = current.membership.filterNot{it.collectionID == id},
-                collection = current.collection.filterNot{it.id == id})}
+                memberships = current.memberships.filterNot{it.collectionId == id},
+                collections = current.collections.filterNot{it.id == id})}
         }
         return
     }
@@ -67,8 +67,8 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
         if (isMember(collectionID, game.id))
             return
 
-        val wishlistId = collectionOfType(CollectionType.Wishlist)?.id
-        val addingToOwned = collectionOfType(CollectionType.Owned)?.id == collectionID
+        val wishlistId = collectionOfType(CollectionType.WISHLIST)?.id
+        val addingToOwned = collectionOfType(CollectionType.OWNED)?.id == collectionID
         val newMembership = Membership(collectionID, game.id, System.currentTimeMillis())
 
         collectionState.update { current ->
@@ -76,40 +76,40 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
                 current.games
             else
                 current.games + game
-            val memberships = current.membership.filterNot { addingToOwned && it.collectionID == wishlistId && it.gameID == game.id } + newMembership
-            current.copy(games = games, membership = memberships)
+            val memberships = current.memberships.filterNot { addingToOwned && it.collectionId == wishlistId && it.gameId == game.id } + newMembership
+            current.copy(games = games, memberships = memberships)
         }
     }
 
     fun removeGameFromCollection(gameID : Int, collectionID : Int){
 
         collectionState.update{current -> current.copy(
-            membership = current.membership.filterNot{it.collectionID == collectionID && it.gameID == gameID})}
+            memberships = current.memberships.filterNot{it.collectionId == collectionID && it.gameId == gameID})}
     }
 
     private fun isMember(collectionID : Int, gameID : Int) : Boolean
     {
 
-        val membershipMatch = collectionState.value.membership.any{it.collectionID == collectionID && it.gameID == gameID}
+        val membershipMatch = collectionState.value.memberships.any{it.collectionId == collectionID && it.gameId == gameID}
         return membershipMatch
     }
 
     private fun collectionOfType(type : CollectionType) : GameCollection?
     {
-        val collection = collectionState.value.collection.find{it.type == type}
+        val collection = collectionState.value.collections.find{it.type == type}
         return collection
     }
 
     fun isBuiltIn(collectionID : Int) : Boolean
     {
-        val collection = collectionState.value.collection.find{it.id == collectionID}
-        return collection != null && (collection.type == CollectionType.Wishlist || collection.type == CollectionType.Owned)
+        val collection = collectionState.value.collections.find{it.id == collectionID}
+        return collection != null && (collection.type == CollectionType.WISHLIST || collection.type == CollectionType.OWNED)
     }
 
     private fun isNameTaken(name : String, id : Int?= null) : Boolean
     {
         val result = name.filterNot{it.isWhitespace()}.lowercase()
-        val list = collectionState.value.collection.filterNot{it.id == id}
+        val list = collectionState.value.collections.filterNot{it.id == id}
         val bool = list.any{it -> it.name.filterNot{it.isWhitespace()}.lowercase() == result}
         return bool
     }
@@ -124,7 +124,7 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
 
 
     fun findCollection(id : Int) : GameCollection? {
-        return collectionState.value.collection.find{it.id == id}
+        return collectionState.value.collections.find{it.id == id}
     }
 
     fun gameCountInCollection(id : Int) : Int {
@@ -136,10 +136,10 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
             return false
         if(validateCollectionName(name, id) != null)
             return false
-        val index = collectionState.value.collection.indexOfFirst{it.id == id}
+        val index = collectionState.value.collections.indexOfFirst{it.id == id}
         if(index != -1)
         {
-            collectionState.update{it.copy(collection = it.collection.map {c ->
+            collectionState.update{it.copy(collections = it.collections.map {c ->
                 if(c.id == id)
                 c.copy(name = name.trim())
             else
@@ -262,17 +262,17 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
         try{
             val loaded = loader(userId)
 
-            collectionIDCounter = (loaded.collection.maxOfOrNull { it.id } ?: -1) + 1
+            collectionIDCounter = (loaded.collections.maxOfOrNull { it.id } ?: -1) + 1
             playSessionIDCounter = (loaded.playSessions.maxOfOrNull { it.id } ?: -1) + 1
 
             val missingBuiltIns = buildList {
-                if (loaded.collection.none { it.type == CollectionType.Owned })
-                    add(GameCollection(nextCollectionID(), "Owned", CollectionType.Owned))
-                if (loaded.collection.none { it.type == CollectionType.Wishlist })
-                    add(GameCollection(nextCollectionID(), "Wishlist", CollectionType.Wishlist))
+                if (loaded.collections.none { it.type == CollectionType.OWNED })
+                    add(GameCollection(nextCollectionID(), "Owned", CollectionType.OWNED))
+                if (loaded.collections.none { it.type == CollectionType.WISHLIST })
+                    add(GameCollection(nextCollectionID(), "Wishlist", CollectionType.WISHLIST))
             }
 
-            collectionState.value = loaded.copy(collection = loaded.collection + missingBuiltIns)
+            collectionState.value = loaded.copy(collections = loaded.collections + missingBuiltIns)
 
             loadStatus.value = LoadStatus.Ready
         } catch (e : CancellationException)

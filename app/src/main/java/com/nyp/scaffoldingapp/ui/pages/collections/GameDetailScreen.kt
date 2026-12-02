@@ -26,6 +26,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
@@ -82,9 +83,10 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
 
-                        Row(modifier = Modifier.fillMaxWidth()) {
+                        Row(modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             AsyncImage(
-                                model = current.game.thumbNailURL,
+                                model = current.game.thumbnailURL,
                                 contentDescription = null,
                                 placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
                                 error = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
@@ -93,13 +95,14 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
                                     .size(160.dp)
                                     .clip(RoundedCornerShape(8.dp))
                             )
-                            Column() {
+                            Column(modifier = modifier) {
                                 Text(
                                     text = inCollectionsText(current.collections),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+
                                 )
-                                TextButton(onClick = onLogPlay) {
+                                Button(onClick = onLogPlay) {
                                     Text("Log Play")
                                 }
                             }

@@ -16,7 +16,7 @@ import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsScreen
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.UserApi
-import com.nyp.scaffoldingapp.UserApi.parseMembership
+
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 
 /**

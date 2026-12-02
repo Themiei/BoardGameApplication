@@ -1,5 +1,7 @@
 package com.nyp.scaffoldingapp
 
+import android.util.Log
+import com.nyp.scaffoldingapp.UserApi.parse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -14,11 +16,12 @@ import com.nyp.scaffoldingapp.data.model.collections.GameCollection
 import com.nyp.scaffoldingapp.data.model.collections.GameRef
 import com.nyp.scaffoldingapp.data.model.collections.Membership
 import com.nyp.scaffoldingapp.data.model.collections.PlaySession
+import org.json.JSONException
 
 object UserApi {
 
     private const val ENDPOINT =
-        "https://bg-application-rendell-nepomuceno.bopbee.app"
+        "https://v8xafi.mockapi.dog/"
 
     private const val TIMEOUT_MS = 10_000
 
@@ -83,10 +86,42 @@ object UserApi {
         return result
     }
 
+
+    suspend fun loadCollectionData(userId : Int) : CollectionData = withContext(Dispatchers.IO) {
+
+        val connection =
+            (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+            }
+
+        try {
+            val body = connection.inputStream.bufferedReader().use {
+                it.readText()
+            }
+
+            val json = JSONObject(body)
+            val users = json.getJSONArray("users")
+
+            val user = (0 until users.length()).map{
+                users.getJSONObject(it)
+            }.firstOrNull {
+                it.getInt("id") == userId
+            } ?: throw JSONException("No user with id $userId")
+
+            return@withContext parseCollectionData(user)
+
+        } finally {
+                connection.disconnect()
+            }
+
+    }
+    }
     // Parse CollectionData
     fun parseCollectionData(json: JSONObject) = CollectionData(
 
-        collection = json.getJSONArray("collection").let { array ->
+        collections = json.getJSONArray("collections").let { array ->
             (0 until array.length()).map {
                 parseGameCollection(array.getJSONObject(it))
             }
@@ -98,13 +133,13 @@ object UserApi {
             }
         },
 
-        membership = json.getJSONArray("membership").let { array ->
+        memberships = json.getJSONArray("memberships").let { array ->
             (0 until array.length()).map {
                 parseMembership(array.getJSONObject(it))
             }
         },
 
-        playSessions = json.getJSONArray("playSessions").let { array ->
+        playSessions = json.getJSONArray("plays").let { array ->
             (0 until array.length()).map {
                 parsePlay(array.getJSONObject(it))
             }
@@ -129,13 +164,13 @@ object UserApi {
                 array.getString(it)
             }
         },
-        winner = json.getString("winner")
+        winner = if (json.isNull("winner")) null else json.getString("winner")
     )
 
     // Parse Membership
     fun parseMembership(json: JSONObject) = Membership(
-        collectionID = json.getInt("collectionID"),
-        gameID = json.getInt("gameID"),
+        collectionId = json.getInt("collectionId"),
+        gameId = json.getInt("gameId"),
         dateAdded = json.getLong("dateAdded")
     )
 
@@ -143,6 +178,5 @@ object UserApi {
     fun parseGame(json: JSONObject) = GameRef(
         id = json.getInt("id"),
         name = json.getString("name"),
-        thumbNailURL = json.getString("thumbNailURL")
+        thumbnailURL = json.getString("thumbnailUrl")
     )
-}

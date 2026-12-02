@@ -67,7 +67,7 @@ fun CollectionCard(summary: CollectionSummary,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            if (summary.collection.type == CollectionType.Custom) {
+            if (summary.collection.type == CollectionType.CUSTOM) {
                 CollectionMenu(
                     collectionName = summary.collection.name,
                     onRename = onRename,
@@ -250,31 +250,31 @@ private fun nameErrorMessage(error : NameError) : String = when (error){
 private val previewSummaries = listOf(
 
     CollectionSummary(
-        collection = GameCollection(1, "Owned", CollectionType.Owned),
+        collection = GameCollection(1, "Owned", CollectionType.OWNED),
         gameCount = 12,
         previewThumbnails = listOf("thumb_a", "thumb_b", "thumb_c")
     ),
 
     CollectionSummary(
-        collection = GameCollection(0, "Wishlist", CollectionType.Wishlist),
+        collection = GameCollection(0, "Wishlist", CollectionType.WISHLIST),
         gameCount = 2,
         previewThumbnails = listOf("thumb_d", "thumb_e")
     ),
     // Custom, exactly one game: checks "1 game" (singular)
     CollectionSummary(
-        collection = GameCollection(2, "Party Games", CollectionType.Custom),
+        collection = GameCollection(2, "Party Games", CollectionType.CUSTOM),
         gameCount = 1,
         previewThumbnails = listOf("thumb_f")
     ),
     // Custom, empty: placeholder icon and "No games yet"
     CollectionSummary(
-        collection = GameCollection(3, "Co-op", CollectionType.Custom),
+        collection = GameCollection(3, "Co-op", CollectionType.CUSTOM),
         gameCount = 0,
         previewThumbnails = emptyList()
     ),
     // Custom, very long name: checks the "…" ellipsis
     CollectionSummary(
-        collection = GameCollection(4, "Games to play with the whole family at Christmas", CollectionType.Custom),
+        collection = GameCollection(4, "Games to play with the whole family at Christmas", CollectionType.CUSTOM),
         gameCount = 27,
         previewThumbnails = listOf("thumb_g", "thumb_h", "thumb_i")
     )
