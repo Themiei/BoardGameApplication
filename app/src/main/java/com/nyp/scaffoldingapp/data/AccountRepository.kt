@@ -41,7 +41,7 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
         if(trim.isBlank())
             return DisplayNameError.BLANK
 
-        if(trim.length == MIN_NAME_LENGTH)
+        if(trim.length < MIN_NAME_LENGTH)
             return DisplayNameError.TOO_SHORT
 
         if(trim.length > MAX_NAME_LENGTH)
