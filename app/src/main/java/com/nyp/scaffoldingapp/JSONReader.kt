@@ -15,6 +15,7 @@ import com.nyp.scaffoldingapp.data.model.collections.GameRef
 import com.nyp.scaffoldingapp.data.model.collections.Membership
 import com.nyp.scaffoldingapp.data.model.collections.PlaySession
 import com.nyp.scaffoldingapp.data.model.market.*
+import com.nyp.scaffoldingapp.data.model.overview.*
 import org.json.JSONArray
 import org.json.JSONException
 
@@ -59,6 +60,13 @@ object UserApi {
         val listings = fetchRoot().getJSONArray("marketListings")
         return (0 until listings.length()).map {
             parseMarketListing(listings.getJSONObject(it))
+        }
+    }
+
+    suspend fun loadGameList(): List<GameListing> {
+        val listings = fetchRoot().getJSONArray("gameListings")
+        return (0 until listings.length()).map {
+            parseGameListing(listings.getJSONObject(it))
         }
     }
 }
@@ -172,4 +180,36 @@ fun parseBaseListingInfo(json: JSONObject) = BaseListingInfo(
 fun parseDetailedListingInfo(json: JSONObject) = DetailedListingInfo(
     description = json.getString("description"),
     meetupLocation = json.getString("meetupLocation")
+)
+
+fun parseGameListing(json: JSONObject) = GameListing(
+    id = json.getInt("id"),
+    baseInformation = json.getJSONArray("baseInformation").let { array ->
+        (0 until array.length()).map {
+            parseBaseInformation(array.getJSONObject(it))
+        }
+    },
+    detailedInformation = json.getJSONArray("detailedInformation").let { array ->
+        (0 until array.length()).map {
+            parseDetailedInformation(array.getJSONObject(it))
+        }
+    }
+)
+
+fun parseBaseInformation(json: JSONObject) = BaseInformation(
+    name = json.getString("name"),
+    thumbnailUrl = json.getString("thumbnailUrl")
+)
+
+fun parseDetailedInformation(json: JSONObject) = DetailedInformation(
+    creator = json.getString("creator"),
+    artist = json.getString("artist"),
+    publisher = json.getString("publisher"),
+    players = json.getString("players"),
+    playingTime = json.getString("playingTime"),
+    age = json.getInt("age"),
+    weight = json.getDouble("weight"),
+    subtitle = json.getString("subtitle"),
+    description = json.getString("description"),
+    retailPrice = json.getDouble("retailPrice")
 )
