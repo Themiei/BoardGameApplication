@@ -1,6 +1,7 @@
 package com.nyp.scaffoldingapp.ui.pages.collections
 
 
+import androidx.compose.runtime.collectAsState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
@@ -14,20 +15,26 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import androidx.lifecycle.viewModelScope
+import com.nyp.scaffoldingapp.data.AccountRepository
 import com.nyp.scaffoldingapp.data.gamesIn
 import com.nyp.scaffoldingapp.data.model.collections.LoadStatus
 import com.nyp.scaffoldingapp.data.model.collections.NameError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.collections.emptyList
 
-class CollectionsViewModel private constructor(private val repo : CollectionRepository) : ViewModel(){
+class CollectionsViewModel private constructor(private val repo : CollectionRepository, private val accRepo : AccountRepository) : ViewModel(){
 
     init{
+        viewModelScope.launch { accRepo.load() }
         viewModelScope.launch {
-            repo.load(USER_ID)
+            accRepo.selectedId
+                .filterNotNull()
+                .collectLatest { id -> repo.load(id) }
         }
     }
     val collections : StateFlow<List<CollectionSummary>> = repo.data.map{snapshot ->
@@ -48,10 +55,10 @@ class CollectionsViewModel private constructor(private val repo : CollectionRepo
     private val _pendingDelete = MutableStateFlow<GameCollection?>(null)
     val pendingDelete = _pendingDelete.asStateFlow()
 
+    val selectedId = accRepo.selectedId
     fun retry() {
-        viewModelScope.launch {
-            repo.load(USER_ID)
-        }
+        val id = accRepo.selectedId.value ?: return
+        viewModelScope.launch { repo.load(id) }
     }
     fun openCreateDialog(){
         _dialog.update{
@@ -116,7 +123,7 @@ class CollectionsViewModel private constructor(private val repo : CollectionRepo
         val Factory : ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as BoardGameApp
-                CollectionsViewModel(app.collectionRepository)
+                CollectionsViewModel(app.collectionRepository, app.accountRepository)
             }
         }
     }

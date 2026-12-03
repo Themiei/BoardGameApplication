@@ -1,15 +1,16 @@
 package com.nyp.scaffoldingapp.data
 
-import androidx.room.util.copy
+
 import com.nyp.scaffoldingapp.data.model.accounts.Account
 import com.nyp.scaffoldingapp.data.model.accounts.DisplayNameError
 import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
-import com.nyp.scaffoldingapp.data.model.collections.CollectionData
 import com.nyp.scaffoldingapp.data.model.collections.LoadStatus
 import com.nyp.scaffoldingapp.data.model.collections.reasonFor
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -21,6 +22,11 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
     val selectedId : StateFlow<Int?> = _selectedId.asStateFlow()
     private val _status = MutableStateFlow<LoadStatus>(LoadStatus.Loading)
     val status : StateFlow<LoadStatus> = _status.asStateFlow()
+
+    val currentTheme: Flow<ThemeSetting> =
+        combine(_accounts, _selectedId) { accounts, id ->
+            accounts.find { it.id == id }?.theme ?: ThemeSetting.SYSTEM
+        }
 
     companion object {
         const val MIN_NAME_LENGTH = 2
@@ -41,7 +47,7 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
         if(trim.isBlank())
             return DisplayNameError.BLANK
 
-        if(trim.length == MIN_NAME_LENGTH)
+        if(trim.length < MIN_NAME_LENGTH)
             return DisplayNameError.TOO_SHORT
 
         if(trim.length > MAX_NAME_LENGTH)
@@ -89,6 +95,8 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
         try {
             val loaded = loader()
             _accounts.value = loaded
+            if (_selectedId.value == null)
+                _selectedId.value = loaded.firstOrNull()?.id
             _status.value = LoadStatus.Ready
 
         } catch (e : CancellationException) {

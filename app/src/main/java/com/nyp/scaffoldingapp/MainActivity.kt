@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -13,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.rememberNavController
 import com.nyp.scaffoldingapp.ui.pages.*
-import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsScreen
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
-import com.nyp.scaffoldingapp.UserApi
+import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
+import com.nyp.scaffoldingapp.ui.pages.accounts.AccountScreen
 
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 
@@ -26,15 +27,25 @@ import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
     PAGE1("Page 1", R.drawable.ic_home),
     PAGE2("Page 2", R.drawable.ic_email),
-    ACCOUNTS("Page 3", R.drawable.ic_list),
-    COLLECTIONS("Page 4", R.drawable.ic_star)
+    ACCOUNTS("Accounts", R.drawable.ic_list),
+    COLLECTIONS("Collections", R.drawable.ic_star)
 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            ScaffoldingTheme {
+
+            val repo = (application as BoardGameApp).accountRepository
+            val theme by repo.currentTheme.collectAsState(initial = ThemeSetting.SYSTEM)
+
+            val darkTheme = when (theme) {
+                ThemeSetting.LIGHT  -> false
+                ThemeSetting.DARK   -> true
+                ThemeSetting.SYSTEM -> isSystemInDarkTheme()
+            }
+
+            ScaffoldingTheme(darkTheme = darkTheme) {
                 AppScaffold()
             }
         }
@@ -81,7 +92,7 @@ fun AppScaffold() {
             when (selectedTab) {
                 Tab.PAGE1 -> Page1()
                 Tab.PAGE2 -> Page2()
-                Tab.ACCOUNTS -> Page3()
+                Tab.ACCOUNTS -> AccountScreen()
                 Tab.COLLECTIONS -> CollectionsNavHost(collectionsNav)
 
 

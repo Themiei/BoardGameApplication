@@ -6,7 +6,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,42 +28,52 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 
-import androidx.compose.ui.text.style.TextAlign
+
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 
 import com.nyp.scaffoldingapp.data.model.collections.CollectionType
-import com.nyp.scaffoldingapp.data.model.collections.ErrorStatus
+
 import com.nyp.scaffoldingapp.data.model.collections.GameCollection
 import com.nyp.scaffoldingapp.data.model.collections.LoadStatus
 import com.nyp.scaffoldingapp.data.model.collections.NameError
-import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
+import com.nyp.scaffoldingapp.ui.components.LoadError
+import com.nyp.scaffoldingapp.ui.components.loadErrorMessage
+import com.nyp.scaffoldingapp.ui.components.LoadingSkeleton
 
 
 @Composable
-fun CollectionCard(summary: CollectionSummary,
-                   onClick: () -> Unit,
-                   onRename: () -> Unit,
-                   onDelete: () -> Unit,
-                   modifier: Modifier = Modifier){
+fun CollectionCard(
+    summary: CollectionSummary,
+    onClick: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
 
-    Card(onClick = onClick, modifier = modifier.fillMaxWidth()){
-        Row(modifier = Modifier.padding(12.dp),
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)){
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
 
             ThumbnailStrip(summary.previewThumbnails)
 
-            Column(modifier = Modifier.weight(1f)){
-                Text(text = summary.collection.name,
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = summary.collection.name,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis)
+                    overflow = TextOverflow.Ellipsis
+                )
 
-                Text(text = numberDisplay(summary.gameCount),
+                Text(
+                    text = numberDisplay(summary.gameCount),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             if (summary.collection.type == CollectionType.CUSTOM) {
@@ -82,16 +91,16 @@ fun CollectionCard(summary: CollectionSummary,
 
 @Composable
 fun CollectionMenu(
-    collectionName : String,
+    collectionName: String,
     onRename: () -> Unit,
-    onDelete : () -> Unit
-){
+    onDelete: () -> Unit
+) {
     var expanded by remember {
         mutableStateOf(false)
     }
 
-    Box(modifier = Modifier){
-        IconButton(onClick = {expanded = true}){
+    Box(modifier = Modifier) {
+        IconButton(onClick = { expanded = true }) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = "Options for $collectionName"
@@ -101,19 +110,19 @@ fun CollectionMenu(
 
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = {expanded = false}
-        ){
+            onDismissRequest = { expanded = false }
+        ) {
             DropdownMenuItem(
-                text = {Text("Rename")},
-                leadingIcon = {Icon(Icons.Default.Edit, contentDescription = null)},
+                text = { Text("Rename") },
+                leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
                 onClick = {
                     expanded = false
                     onRename()
                 }
             )
             DropdownMenuItem(
-                text = {Text("Delete")},
-                leadingIcon = {Icon(Icons.Default.Delete, contentDescription = null)},
+                text = { Text("Delete") },
+                leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
                 onClick = {
                     expanded = false
                     onDelete()
@@ -122,15 +131,21 @@ fun CollectionMenu(
         }
     }
 }
+
 @Composable
-fun ThumbnailStrip(urls : List<String>){
-    if(urls.isEmpty())
-        Box(Modifier.size(40.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.onSurfaceVariant))
-    else{
-        Row(modifier = Modifier,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)){
+fun ThumbnailStrip(urls: List<String>) {
+    if (urls.isEmpty())
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.onSurfaceVariant)
+        )
+    else {
+        Row(
+            modifier = Modifier,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
 
             urls.forEach()
             {
@@ -140,7 +155,9 @@ fun ThumbnailStrip(urls : List<String>){
                     placeholder = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
                     error = ColorPainter(MaterialTheme.colorScheme.surfaceVariant),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp))
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(8.dp))
                 )
             }
 
@@ -148,41 +165,45 @@ fun ThumbnailStrip(urls : List<String>){
     }
 }
 
-private fun numberDisplay(number : Int) : String{
-    return if(number <= 0) {
+private fun numberDisplay(number: Int): String {
+    return if (number <= 0) {
         "No Games"
-    }else if(number > 1){
+    } else if (number > 1) {
         "$number Games"
-    }else{
+    } else {
         "$number Game"
     }
 
 }
 
 @Composable
-private fun NameDialog(state :NameDialogState,
-                       onTextChange : (String) -> Unit,
-                       onConfirm : () -> Unit,
-                       onDismiss : () -> Unit){
+private fun NameDialog(
+    state: NameDialogState,
+    onTextChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
 
     val renaming = state.editingId != null
     val confirm = state.text.isNotBlank() && state.error == null
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { if(renaming)
-            Text("Renaming Collection")
-        else
-            Text("Creating Collection") },
+        title = {
+            if (renaming)
+                Text("Renaming Collection")
+            else
+                Text("Creating Collection")
+        },
         text = {
             OutlinedTextField(
                 value = state.text,
                 onValueChange = onTextChange,
-                label = {Text("Name")},
+                label = { Text("Name") },
                 singleLine = true,
                 isError = state.error != null,
                 supportingText = {
-                    if(state.error != null){
+                    if (state.error != null) {
                         Text(nameErrorMessage(state.error))
                     }
                 }
@@ -194,8 +215,8 @@ private fun NameDialog(state :NameDialogState,
             TextButton(
                 onClick = onConfirm,
                 enabled = confirm
-            ){
-                if(renaming)
+            ) {
+                if (renaming)
                     Text("Rename")
                 else
                     Text("Create")
@@ -203,7 +224,7 @@ private fun NameDialog(state :NameDialogState,
         },
 
         dismissButton = {
-            TextButton(onClick = onDismiss){
+            TextButton(onClick = onDismiss) {
                 Text("Cancel")
             }
         }
@@ -211,9 +232,11 @@ private fun NameDialog(state :NameDialogState,
 }
 
 @Composable
-private fun DeleteNameDialog(collection : GameCollection,
-                             onConfirm : () -> Unit,
-                             onDismiss : () -> Unit){
+private fun DeleteNameDialog(
+    collection: GameCollection,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
 
     val name = collection.name
     AlertDialog(
@@ -225,7 +248,7 @@ private fun DeleteNameDialog(collection : GameCollection,
         confirmButton = {
             TextButton(
                 onClick = onConfirm
-            ){
+            ) {
                 ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                 Text("Delete")
             }
@@ -234,7 +257,7 @@ private fun DeleteNameDialog(collection : GameCollection,
         dismissButton = {
             TextButton(
                 onClick = onDismiss
-            ){
+            ) {
                 Text("Cancel")
             }
         }
@@ -243,42 +266,12 @@ private fun DeleteNameDialog(collection : GameCollection,
     )
 
 }
-private fun nameErrorMessage(error : NameError) : String = when (error){
+
+private fun nameErrorMessage(error: NameError): String = when (error) {
     NameError.BLANK -> "Name cannot be empty"
     NameError.TAKEN -> "Name has already been taken"
 }
-private val previewSummaries = listOf(
 
-    CollectionSummary(
-        collection = GameCollection(1, "Owned", CollectionType.OWNED),
-        gameCount = 12,
-        previewThumbnails = listOf("thumb_a", "thumb_b", "thumb_c")
-    ),
-
-    CollectionSummary(
-        collection = GameCollection(0, "Wishlist", CollectionType.WISHLIST),
-        gameCount = 2,
-        previewThumbnails = listOf("thumb_d", "thumb_e")
-    ),
-    // Custom, exactly one game: checks "1 game" (singular)
-    CollectionSummary(
-        collection = GameCollection(2, "Party Games", CollectionType.CUSTOM),
-        gameCount = 1,
-        previewThumbnails = listOf("thumb_f")
-    ),
-    // Custom, empty: placeholder icon and "No games yet"
-    CollectionSummary(
-        collection = GameCollection(3, "Co-op", CollectionType.CUSTOM),
-        gameCount = 0,
-        previewThumbnails = emptyList()
-    ),
-    // Custom, very long name: checks the "…" ellipsis
-    CollectionSummary(
-        collection = GameCollection(4, "Games to play with the whole family at Christmas", CollectionType.CUSTOM),
-        gameCount = 27,
-        previewThumbnails = listOf("thumb_g", "thumb_h", "thumb_i")
-    )
-)
 
 @Composable
 fun CollectionsList(
@@ -305,28 +298,17 @@ fun CollectionsList(
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-private fun CollectionsListPreview() {
-    ScaffoldingTheme(darkTheme = false, dynamicColor = false) {
-
-        CollectionsList(
-            summaries = previewSummaries,
-            onOpen = {},
-            onRename = {},
-            onDelete = {}
-        )
-
-    }
-}
-@Composable
-fun CollectionsScreen(onOpenCollection: (Int) -> Unit,
-                      modifier: Modifier = Modifier) {
+fun CollectionsScreen(
+    onOpenCollection: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val viewModel: CollectionsViewModel = viewModel(factory = CollectionsViewModel.Factory)
     val collections by viewModel.collections.collectAsState()
     val dialog by viewModel.dialog.collectAsState()
     val pendingDelete by viewModel.pendingDelete.collectAsState()
     val status by viewModel.status.collectAsState()
+    val selectedId by viewModel.selectedId.collectAsState()
 
     if (dialog.isOpen) {
         NameDialog(
@@ -342,9 +324,11 @@ fun CollectionsScreen(onOpenCollection: (Int) -> Unit,
         DeleteNameDialog(it, viewModel::confirmDelete, viewModel::cancelDelete)
     }
 
-    if (status is LoadStatus.Ready) {
-        Scaffold(
-            floatingActionButton = {
+
+    Scaffold(
+
+        floatingActionButton = {
+            if (status is LoadStatus.Ready) {
                 FloatingActionButton(onClick = viewModel::openCreateDialog) {
                     Icon(
                         Icons.Default.Add,
@@ -352,9 +336,19 @@ fun CollectionsScreen(onOpenCollection: (Int) -> Unit,
                     )
                 }
             }
-        ) { padding ->
+        }
+    ) { padding ->
+        if (selectedId == null) {
+            Column(
+                modifier = modifier.fillMaxSize().padding(padding),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Choose a profile in the Account tab", style = MaterialTheme.typography.titleMedium)
+            }
+        } else {
             when (val current = status) {
-                is LoadStatus.Loading -> CollectionsSkeleton(modifier.padding(padding))
+                is LoadStatus.Loading -> LoadingSkeleton(modifier.padding(padding))
                 is LoadStatus.Failed -> LoadError(
 
                     message = loadErrorMessage(current.reason),
@@ -373,61 +367,26 @@ fun CollectionsScreen(onOpenCollection: (Int) -> Unit,
 
                 )
             }
-
-
-        }
-    }
-
-
-}
-
-private fun loadErrorMessage(reason: ErrorStatus): String = when (reason) {
-    ErrorStatus.NO_CONNECTION -> "No connection. Check your network and try again."
-    ErrorStatus.TIMEOUT -> "The server is taking too long. Try again."
-    ErrorStatus.SERVER -> "The server had a problem. Try again later."
-    ErrorStatus.BAD_DATA -> "Couldn't read your collection data."
-    ErrorStatus.UNKNOWN -> "Something went wrong. Try again."
-}
-
-@Composable
-private fun LoadError(message: String,
-                      onRetry: () -> Unit,
-                      modifier: Modifier = Modifier) {
-    Column(
-
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-
-    ) {
-        Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text("Retry") }
-    }
-}
-
-@Composable
-private fun CollectionsSkeleton(modifier: Modifier = Modifier) {
-    Column(
-
-        modifier = modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-
-    ) {
-        repeat(4) {
-            Box(Modifier.fillMaxWidth().height(64.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-            )
         }
     }
 }
 
 
-fun gameRowSubtitle(row : GameRowData) : String{
-    val days = DateUtils.getRelativeTimeSpanString(row.dateAdded,
+
+
+
+
+
+
+
+
+
+fun gameRowSubtitle(row: GameRowData): String {
+    val days = DateUtils.getRelativeTimeSpanString(
+        row.dateAdded,
         System.currentTimeMillis(),
-        DateUtils.DAY_IN_MILLIS)
+        DateUtils.DAY_IN_MILLIS
+    )
 
     val plays = row.playCount
 

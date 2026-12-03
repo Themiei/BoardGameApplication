@@ -35,6 +35,8 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
     private var playSessionIDCounter : Int = 0
     private val loadStatus = MutableStateFlow<LoadStatus>(LoadStatus.Loading)
     val status : StateFlow<LoadStatus> = loadStatus.asStateFlow()
+    private var loadedUserId: Int? = null
+
     companion object
     {
         const val MAX_PLAY_MINUTES = 1440
@@ -254,8 +256,10 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
 
     suspend fun load(userId : Int)
     {
-        if(loadStatus.value == LoadStatus.Ready)
+        if (loadStatus.value == LoadStatus.Ready && loadedUserId == userId)
             return
+
+
 
         loadStatus.value = LoadStatus.Loading
 
@@ -273,6 +277,9 @@ class CollectionRepository(private val loader: suspend (userId: Int) -> Collecti
             }
 
             collectionState.value = loaded.copy(collections = loaded.collections + missingBuiltIns)
+
+            loadedUserId = userId
+            loadStatus.value = LoadStatus.Ready
 
             loadStatus.value = LoadStatus.Ready
         } catch (e : CancellationException)
