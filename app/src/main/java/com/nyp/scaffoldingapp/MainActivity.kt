@@ -14,9 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.rememberNavController
 import com.nyp.scaffoldingapp.ui.pages.*
-import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsScreen
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
-import com.nyp.scaffoldingapp.UserApi
 import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
 import com.nyp.scaffoldingapp.ui.pages.accounts.AccountScreen
 
@@ -29,8 +27,8 @@ import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
     PAGE1("Page 1", R.drawable.ic_home),
     PAGE2("Page 2", R.drawable.ic_email),
-    ACCOUNTS("Page 3", R.drawable.ic_list),
-    COLLECTIONS("Page 4", R.drawable.ic_star)
+    ACCOUNTS("Accounts", R.drawable.ic_list),
+    COLLECTIONS("Collections", R.drawable.ic_star)
 }
 
 class MainActivity : ComponentActivity() {

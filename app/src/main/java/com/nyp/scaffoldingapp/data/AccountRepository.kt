@@ -95,6 +95,8 @@ class AccountRepository(private val loader: suspend () -> List<Account>){
         try {
             val loaded = loader()
             _accounts.value = loaded
+            if (_selectedId.value == null)
+                _selectedId.value = loaded.firstOrNull()?.id
             _status.value = LoadStatus.Ready
 
         } catch (e : CancellationException) {
