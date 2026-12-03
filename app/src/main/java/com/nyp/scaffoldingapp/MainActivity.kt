@@ -88,5 +88,4 @@ fun AppScaffold() {
             }
         }
     }
-    //val memberships = UserApi.fetchData("users", 1, "memberships", ::parseMembership)
 }
