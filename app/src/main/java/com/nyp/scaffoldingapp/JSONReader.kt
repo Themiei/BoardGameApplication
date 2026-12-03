@@ -17,6 +17,7 @@ import com.nyp.scaffoldingapp.data.model.collections.GameCollection
 import com.nyp.scaffoldingapp.data.model.collections.GameRef
 import com.nyp.scaffoldingapp.data.model.collections.Membership
 import com.nyp.scaffoldingapp.data.model.collections.PlaySession
+import org.json.JSONArray
 import org.json.JSONException
 
 object UserApi {
@@ -102,16 +103,13 @@ object UserApi {
                 it.readText()
             }
 
-            val json = JSONObject(body)
-            val users = json.getJSONArray("users")
+            val root = JSONObject(body)
+            val users = root.getJSONArray("users")
+            val user = (0 until users.length()).map { users.getJSONObject(it) }
+                .firstOrNull { it.getInt("id") == userId }
+                ?: throw JSONException("No user with id $userId")
 
-            val user = (0 until users.length()).map {
-                users.getJSONObject(it)
-            }.firstOrNull {
-                it.getInt("id") == userId
-            } ?: throw JSONException("No user with id $userId")
-
-            return@withContext parseCollectionData(user)
+            parseCollectionData(user, root.getJSONArray("gameListings"))
 
         } finally {
             connection.disconnect()
@@ -146,32 +144,38 @@ object UserApi {
 }
 
 // Parse CollectionData
-fun parseCollectionData(json: JSONObject) = CollectionData(
+fun parseCollectionData(user: JSONObject, listings: JSONArray): CollectionData{
 
-    collections = json.getJSONArray("collections").let { array ->
-        (0 until array.length()).map {
-            parseGameCollection(array.getJSONObject(it))
-        }
-    },
+    val wanted = user.getJSONArray("gameIDs").let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() }
 
-    games = json.getJSONArray("games").let { array ->
-        (0 until array.length()).map {
-            parseGame(array.getJSONObject(it))
-        }
-    },
+    val games = (0 until listings.length())
+        .map { listings.getJSONObject(it) }
+        .filter { it.getInt("id") in wanted }
+        .map { parseGame(it) }
 
-    memberships = json.getJSONArray("memberships").let { array ->
-        (0 until array.length()).map {
-            parseMembership(array.getJSONObject(it))
-        }
-    },
+    return CollectionData(
 
-    playSessions = json.getJSONArray("plays").let { array ->
-        (0 until array.length()).map {
-            parsePlay(array.getJSONObject(it))
+        collections = user.getJSONArray("collections").let { array ->
+            (0 until array.length()).map {
+                parseGameCollection(array.getJSONObject(it))
+            }
+        },
+
+        games = games,
+
+        memberships = user.getJSONArray("memberships").let { array ->
+            (0 until array.length()).map {
+                parseMembership(array.getJSONObject(it))
+            }
+        },
+
+        playSessions = user.getJSONArray("plays").let { array ->
+            (0 until array.length()).map {
+                parsePlay(array.getJSONObject(it))
+            }
         }
-    }
-)
+    )
+}
 
 // Parse GameCollection
 fun parseGameCollection(json: JSONObject) = GameCollection(
@@ -203,15 +207,21 @@ fun parseMembership(json: JSONObject) = Membership(
 
 
 // Parse Game
-fun parseGame(json: JSONObject) = GameRef(
-    id = json.getInt("id"),
-    name = json.getString("name"),
-    thumbnailURL = json.getString("thumbnailUrl")
-)
+fun parseGame(listing: JSONObject): GameRef {
+    val info = listing.getJSONArray("baseInformation").getJSONObject(0)
 
-fun parseAccount(json : JSONObject) = Account(
-    id = json.getInt("id"),
-    displayName = json.getString("displayName"),
-    theme = ThemeSetting.valueOf(json.optString("theme", "SYSTEM")),
+    return GameRef(
+        id = listing.getInt("id"),
+        name = info.getString("name"),
+        thumbnailURL = info.getString("thumbnailUrl")
+    )
+}
 
-)
+fun parseAccount(user: JSONObject): Account {
+    val data = user.getJSONArray("userData").getJSONObject(0)
+    return Account(
+        id = user.getInt("id"),
+        displayName = data.getString("displayName"),
+        theme = ThemeSetting.valueOf(data.optString("theme", "SYSTEM").uppercase())
+    )
+}
