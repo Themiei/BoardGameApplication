@@ -10,6 +10,7 @@ import com.nyp.scaffoldingapp.BoardGameApp
 import com.nyp.scaffoldingapp.data.AccountRepository
 import com.nyp.scaffoldingapp.data.model.accounts.Account
 import com.nyp.scaffoldingapp.data.model.accounts.DisplayNameError
+import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
 import com.nyp.scaffoldingapp.data.model.collections.LoadStatus
 import com.nyp.scaffoldingapp.data.model.collections.NameError
 import com.nyp.scaffoldingapp.ui.pages.collections.NameDialogState
@@ -23,11 +24,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class AccountViewModel private constructor(private val repo : AccountRepository) : ViewModel() {
-    init {
-        viewModelScope.launch {
-            repo.load()
-        }
-    }
+
 
     val status: StateFlow<LoadStatus> = repo.status
 
@@ -47,7 +44,13 @@ class AccountViewModel private constructor(private val repo : AccountRepository)
             SharingStarted.WhileSubscribed(5_000),
             null)
 
-    val accounts = repo.accounts
+    val accounts : StateFlow<List<Account>> = repo.accounts
+
+    init {
+        viewModelScope.launch {
+            repo.load()
+        }
+    }
 
     fun openEditName() {
         val account = profile.value ?: return
@@ -72,8 +75,18 @@ class AccountViewModel private constructor(private val repo : AccountRepository)
         _dialog.update{EditDialogState()}
     }
 
+    fun selectAccount(id : Int){
+        repo.selectId(id)
+    }
 
+    fun switchProfile(){
+        repo.signOut()
+    }
 
+    fun setTheme(theme : ThemeSetting){
+        val account = profile.value ?: return
+        repo.setTheme(account.id, theme)
+    }
 
     companion object {
         val Factory : ViewModelProvider.Factory = viewModelFactory {
@@ -87,6 +100,4 @@ class AccountViewModel private constructor(private val repo : AccountRepository)
 
 data class EditDialogState(val isOpen : Boolean = false,
                            val text: String = "",
-                           val error : DisplayNameError? = null){
-
-}
+                           val error : DisplayNameError? = null)

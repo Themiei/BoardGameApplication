@@ -6,7 +6,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,17 +28,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 
-import androidx.compose.ui.text.style.TextAlign
+
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 
 import com.nyp.scaffoldingapp.data.model.collections.CollectionType
-import com.nyp.scaffoldingapp.data.model.collections.ErrorStatus
+
 import com.nyp.scaffoldingapp.data.model.collections.GameCollection
 import com.nyp.scaffoldingapp.data.model.collections.LoadStatus
 import com.nyp.scaffoldingapp.data.model.collections.NameError
-import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
+import com.nyp.scaffoldingapp.ui.components.LoadError
+import com.nyp.scaffoldingapp.ui.components.loadErrorMessage
+import com.nyp.scaffoldingapp.ui.components.LoadingSkeleton
 
 
 @Composable
@@ -247,38 +248,7 @@ private fun nameErrorMessage(error : NameError) : String = when (error){
     NameError.BLANK -> "Name cannot be empty"
     NameError.TAKEN -> "Name has already been taken"
 }
-private val previewSummaries = listOf(
 
-    CollectionSummary(
-        collection = GameCollection(1, "Owned", CollectionType.OWNED),
-        gameCount = 12,
-        previewThumbnails = listOf("thumb_a", "thumb_b", "thumb_c")
-    ),
-
-    CollectionSummary(
-        collection = GameCollection(0, "Wishlist", CollectionType.WISHLIST),
-        gameCount = 2,
-        previewThumbnails = listOf("thumb_d", "thumb_e")
-    ),
-    // Custom, exactly one game: checks "1 game" (singular)
-    CollectionSummary(
-        collection = GameCollection(2, "Party Games", CollectionType.CUSTOM),
-        gameCount = 1,
-        previewThumbnails = listOf("thumb_f")
-    ),
-    // Custom, empty: placeholder icon and "No games yet"
-    CollectionSummary(
-        collection = GameCollection(3, "Co-op", CollectionType.CUSTOM),
-        gameCount = 0,
-        previewThumbnails = emptyList()
-    ),
-    // Custom, very long name: checks the "…" ellipsis
-    CollectionSummary(
-        collection = GameCollection(4, "Games to play with the whole family at Christmas", CollectionType.CUSTOM),
-        gameCount = 27,
-        previewThumbnails = listOf("thumb_g", "thumb_h", "thumb_i")
-    )
-)
 
 @Composable
 fun CollectionsList(
@@ -302,21 +272,6 @@ fun CollectionsList(
                 modifier = Modifier.animateItem()
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun CollectionsListPreview() {
-    ScaffoldingTheme(darkTheme = false, dynamicColor = false) {
-
-        CollectionsList(
-            summaries = previewSummaries,
-            onOpen = {},
-            onRename = {},
-            onDelete = {}
-        )
-
     }
 }
 @Composable
@@ -354,7 +309,7 @@ fun CollectionsScreen(onOpenCollection: (Int) -> Unit,
             }
         ) { padding ->
             when (val current = status) {
-                is LoadStatus.Loading -> CollectionsSkeleton(modifier.padding(padding))
+                is LoadStatus.Loading -> LoadingSkeleton(modifier.padding(padding))
                 is LoadStatus.Failed -> LoadError(
 
                     message = loadErrorMessage(current.reason),
@@ -381,47 +336,11 @@ fun CollectionsScreen(onOpenCollection: (Int) -> Unit,
 
 }
 
-private fun loadErrorMessage(reason: ErrorStatus): String = when (reason) {
-    ErrorStatus.NO_CONNECTION -> "No connection. Check your network and try again."
-    ErrorStatus.TIMEOUT -> "The server is taking too long. Try again."
-    ErrorStatus.SERVER -> "The server had a problem. Try again later."
-    ErrorStatus.BAD_DATA -> "Couldn't read your collection data."
-    ErrorStatus.UNKNOWN -> "Something went wrong. Try again."
-}
 
-@Composable
-private fun LoadError(message: String,
-                      onRetry: () -> Unit,
-                      modifier: Modifier = Modifier) {
-    Column(
 
-        modifier = modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
 
-    ) {
-        Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = onRetry) { Text("Retry") }
-    }
-}
 
-@Composable
-private fun CollectionsSkeleton(modifier: Modifier = Modifier) {
-    Column(
 
-        modifier = modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-
-    ) {
-        repeat(4) {
-            Box(Modifier.fillMaxWidth().height(64.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-            )
-        }
-    }
-}
 
 
 fun gameRowSubtitle(row : GameRowData) : String{
