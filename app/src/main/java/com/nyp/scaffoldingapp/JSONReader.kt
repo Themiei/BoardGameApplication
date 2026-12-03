@@ -1,7 +1,6 @@
 package com.nyp.scaffoldingapp
 
 import android.util.Log
-import com.nyp.scaffoldingapp.UserApi.parse
 import com.nyp.scaffoldingapp.data.model.accounts.Account
 import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
 import kotlinx.coroutines.Dispatchers
@@ -22,18 +21,11 @@ import org.json.JSONException
 
 object UserApi {
 
-    private const val ENDPOINT =
-        "https://v8xafi.mockapi.dog/"
-
+    private const val ENDPOINT = "https://v8xafi.mockapi.dog/"
     private const val TIMEOUT_MS = 10_000
 
-    suspend fun <T> fetchData(
-        category: String,
-        itemId: Int,
-        subCategory: String,
-        parser: (JSONObject) -> T
-    ): List<T> = withContext(Dispatchers.IO) {
-
+    // Downloads the whole JSON document
+    private suspend fun fetchRoot(): JSONObject = withContext(Dispatchers.IO) {
         val connection =
             (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
@@ -42,104 +34,26 @@ object UserApi {
             }
 
         try {
-            val body = connection.inputStream.bufferedReader().use {
-                it.readText()
-            }
-
-            parse(body, category, itemId, subCategory, parser)
-
+            JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
         } finally {
             connection.disconnect()
         }
     }
 
-    private fun <T> parse(
-        body: String,
-        category: String,
-        itemId: Int,
-        subCategory: String,
-        parser: (JSONObject) -> T
-    ): List<T> {
+    suspend fun loadCollectionData(userId: Int): CollectionData {
+        val root = fetchRoot()
+        val users = root.getJSONArray("users")
+        val user = (0 until users.length())
+            .map { users.getJSONObject(it) }
+            .firstOrNull { it.getInt("id") == userId }
+            ?: throw JSONException("No user with id $userId")
 
-        val json = JSONObject(body)
-        val items = json.getJSONArray(category)
-
-        var selectedUser: JSONObject? = null
-
-        for (i in 0 until items.length()) {
-            val item = items.getJSONObject(i)
-
-            if (item.getInt("id") == itemId) {
-                selectedUser = item
-                break
-            }
-        }
-
-        val dataArray = selectedUser
-            ?.getJSONArray(subCategory)
-            ?: throw Exception("Item not found")
-
-        val result = mutableListOf<T>()
-
-        for (i in 0 until dataArray.length()) {
-            result.add(parser(dataArray.getJSONObject(i)))
-        }
-
-        return result
+        return parseCollectionData(user, root.getJSONArray("gameListings"))
     }
 
-
-    suspend fun loadCollectionData(userId: Int): CollectionData = withContext(Dispatchers.IO) {
-
-        val connection =
-            (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-            }
-
-        try {
-            val body = connection.inputStream.bufferedReader().use {
-                it.readText()
-            }
-
-            val root = JSONObject(body)
-            val users = root.getJSONArray("users")
-            val user = (0 until users.length()).map { users.getJSONObject(it) }
-                .firstOrNull { it.getInt("id") == userId }
-                ?: throw JSONException("No user with id $userId")
-
-            parseCollectionData(user, root.getJSONArray("gameListings"))
-
-        } finally {
-            connection.disconnect()
-        }
-
-    }
-
-    suspend fun loadAccounts() : List<Account> = withContext(Dispatchers.IO){
-        val connection =
-            (URL(ENDPOINT).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-            }
-
-        try {
-            val body = connection.inputStream.bufferedReader().use {
-                it.readText()
-            }
-            val json = JSONObject(body)
-            val users = json.getJSONArray("users").let {array ->
-                (0 until array.length()).map {
-                    parseAccount(array.getJSONObject(it))
-                }
-            }
-
-            return@withContext users
-        } finally {
-            connection.disconnect()
-        }
+    suspend fun loadAccounts(): List<Account> {
+        val users = fetchRoot().getJSONArray("users")
+        return (0 until users.length()).map { parseAccount(users.getJSONObject(it)) }
     }
 }
 
