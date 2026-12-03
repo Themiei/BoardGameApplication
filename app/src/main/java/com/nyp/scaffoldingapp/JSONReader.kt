@@ -8,14 +8,13 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-
-
 import com.nyp.scaffoldingapp.data.model.collections.CollectionData
 import com.nyp.scaffoldingapp.data.model.collections.CollectionType
 import com.nyp.scaffoldingapp.data.model.collections.GameCollection
 import com.nyp.scaffoldingapp.data.model.collections.GameRef
 import com.nyp.scaffoldingapp.data.model.collections.Membership
 import com.nyp.scaffoldingapp.data.model.collections.PlaySession
+import com.nyp.scaffoldingapp.data.model.market.*
 import org.json.JSONArray
 import org.json.JSONException
 
@@ -54,6 +53,13 @@ object UserApi {
     suspend fun loadAccounts(): List<Account> {
         val users = fetchRoot().getJSONArray("users")
         return (0 until users.length()).map { parseAccount(users.getJSONObject(it)) }
+    }
+
+    suspend fun loadMarketData(): List<MarketListing> {
+        val listings = fetchRoot().getJSONArray("marketListings")
+        return (0 until listings.length()).map {
+            parseMarketListing(listings.getJSONObject(it))
+        }
     }
 }
 
@@ -139,3 +145,31 @@ fun parseAccount(user: JSONObject): Account {
         theme = ThemeSetting.valueOf(data.optString("theme", "SYSTEM").uppercase())
     )
 }
+
+fun parseMarketListing(json: JSONObject) = MarketListing(
+    id = json.getInt("id"),
+    baseListingInfo = json.getJSONArray("baseListingInfo").let { array ->
+        (0 until array.length()).map {
+            parseBaseListingInfo(array.getJSONObject(it))
+        }
+    },
+    detailedListingInfo = json.getJSONArray("detailedListingInfo").let { array ->
+        (0 until array.length()).map {
+            parseDetailedListingInfo(array.getJSONObject(it))
+        }
+    }
+)
+
+fun parseBaseListingInfo(json: JSONObject) = BaseListingInfo(
+    status = ListingStatus.valueOf(json.getString("status").uppercase()),
+    displayTitle = json.getString("displayTitle"),
+    price = json.getDouble("price"),
+    condition = json.getString("condition"),
+    seller = json.getString("seller"),
+    thumbnailUrl = json.getString("thumbnailUrl")
+)
+
+fun parseDetailedListingInfo(json: JSONObject) = DetailedListingInfo(
+    description = json.getString("description"),
+    meetupLocation = json.getString("meetupLocation")
+)
