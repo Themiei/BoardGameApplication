@@ -1,5 +1,11 @@
 package com.nyp.scaffoldingapp.data.model.overview
 
+data class GameListing(
+    val id: Int,
+    val baseInformation: List<BaseInformation>,
+    val detailedInformation: List<DetailedInformation>
+)
+
 data class BaseInformation(
     val name: String,
     val thumbnailUrl: String
