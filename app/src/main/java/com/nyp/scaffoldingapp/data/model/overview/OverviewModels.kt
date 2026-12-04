@@ -15,6 +15,8 @@ data class DetailedInformation(
     val creator: String,
     val artist: String,
     val publisher: String,
+    val type: GameType,
+    val categories: List<String>,
     val players: String,
     val playingTime: String,
     val age: Int,
@@ -22,4 +24,15 @@ data class DetailedInformation(
     val subtitle: String,
     val description: String,
     val retailPrice: Double,
+    val rating: Double,
+    val reviewCount: Int,
+    val trendingRank: Int
 )
+
+enum class GameType {
+    STRATEGY,
+    FAMILY,
+    PARTY,
+    ABSTRACT,
+    THEMATIC
+}

@@ -39,7 +39,6 @@ fun OverviewGamesScreen(
         }
     }
 }
-
 @Composable
 fun GameCard(game: GameListing, onClick: () -> Unit) {
     val info = game.baseInformation.firstOrNull() ?: return
