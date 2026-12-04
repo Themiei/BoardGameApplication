@@ -41,7 +41,7 @@ class MarketListingDetailsViewModel(savedStateHandle: SavedStateHandle) : ViewMo
                 throw e
             } catch (e: Exception) {
                 Log.e("MarketDetails", "Load failed", e)
-                _uiState.value = MarketListingDetailsUiState.Error("Couldn't load listing")
+                _uiState.value = MarketListingDetailsUiState.Error("Couldn't load listing: Please check your connection")
             }
         }
     }

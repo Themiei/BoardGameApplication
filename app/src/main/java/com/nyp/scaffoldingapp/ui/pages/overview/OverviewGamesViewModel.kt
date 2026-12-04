@@ -35,7 +35,7 @@ class OverviewGamesViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 Log.e("OverviewGames", "Load failed", e)
-                _uiState.value = OverviewGamesUiState.Error("Couldn't load games")
+                _uiState.value = OverviewGamesUiState.Error("Couldn't load games overview: Please check your connection")
             }
         }
     }

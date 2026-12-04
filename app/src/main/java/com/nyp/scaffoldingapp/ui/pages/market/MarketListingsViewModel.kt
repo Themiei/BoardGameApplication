@@ -36,7 +36,7 @@ class MarketListingsViewModel : ViewModel() {
                 throw e
             } catch (e: Exception) {
                 Log.e("MarketListings", "Load failed", e)
-                _uiState.value = MarketListingsUiState.Error("Couldn't load listings")
+                _uiState.value = MarketListingsUiState.Error("Couldn't load listings: Please check your connection")
             }
         }
     }

@@ -40,7 +40,7 @@ class OverviewGameDetailsViewModel(savedStateHandle: SavedStateHandle) : ViewMod
                 throw e
             } catch (e: Exception) {
                 Log.e("GameDetails", "Load failed", e)
-                _uiState.value = GameDetailsUiState.Error("Couldn't load game")
+                _uiState.value = GameDetailsUiState.Error("Couldn't load game details: Please check your connection")
             }
         }
     }
