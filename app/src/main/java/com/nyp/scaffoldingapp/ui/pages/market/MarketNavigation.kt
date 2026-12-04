@@ -10,7 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 
 @Composable
-fun MarketNavigation(navController: NavHostController) {
+fun MarketNavHost(navController: NavHostController) {
     NavHost(
         navController = navController,
         startDestination = "listings",
