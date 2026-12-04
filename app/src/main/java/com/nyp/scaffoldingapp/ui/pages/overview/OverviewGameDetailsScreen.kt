@@ -40,7 +40,11 @@ fun OverviewGameDetailsScreen(
                     }
                     state.game.detailedInformation.firstOrNull()?.let {
                         Text(it.subtitle, style = MaterialTheme.typography.titleMedium)
+                        Text("Rating: ${it.rating} (${it.reviewCount} reviews)")
+                        Text("Trending rank: #${it.trendingRank}")
                         Spacer(Modifier.height(16.dp))
+                        Text("Type: ${it.type.name}")
+                        Text("Categories: ${it.categories.joinToString()}")
                         Text("Creator: ${it.creator}")
                         Text("Artist: ${it.artist}")
                         Text("Publisher: ${it.publisher}")

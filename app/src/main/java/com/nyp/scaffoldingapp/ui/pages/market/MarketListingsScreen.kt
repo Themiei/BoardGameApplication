@@ -73,7 +73,7 @@ fun ListingCard(listing: MarketListing, onClick: () -> Unit) {
             )
             Text("$%.2f".format(info.price))
             Text(
-                "${info.condition} · ${info.seller}",
+                "${info.condition.name.replace("_", " ")} · ${info.seller}",
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

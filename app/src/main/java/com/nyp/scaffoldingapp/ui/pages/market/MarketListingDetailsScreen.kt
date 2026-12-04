@@ -10,7 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nyp.scaffoldingapp.data.model.market.*
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun MarketListingDetailsScreen(
@@ -44,13 +46,19 @@ fun MarketListingDetailsScreen(
                     } else {
                         Text(info.displayTitle, style = MaterialTheme.typography.headlineSmall)
                         Text("$%.2f".format(info.price))
-                        Text("Condition: ${info.condition}")
+                        Text("Condition: ${info.condition.name.replace("_", " ")}")
                         Text("Seller: ${info.seller}")
                         Text("Status: ${info.status.name}")
                         details?.let {
                             Spacer(Modifier.height(16.dp))
                             Text(it.description)
                             Text("Meetup: ${it.meetupLocation}")
+                            Text("Payment: ${it.payment.name}")
+                            Text(
+                                "Listed on: " +
+                                        SimpleDateFormat("d MMM yyyy", Locale.getDefault())
+                                            .format(Date(it.dateAdded))
+                            )
                         }
                     }
                 }
