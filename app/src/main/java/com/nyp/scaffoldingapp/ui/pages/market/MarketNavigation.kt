@@ -32,8 +32,22 @@ fun MarketNavHost(navController: NavHostController) {
         composable(
             route = "listing/{listingId}",
             arguments = listOf(navArgument("listingId") { type = NavType.IntType })
+        ) { entry ->
+            val id = entry.arguments?.getInt("listingId")
+
+            MarketListingDetailsScreen(
+                onBack = { navController.popBackStack() },
+                onContactSeller = {
+                    navController.navigate("contact/$id") { launchSingleTop = true }
+                }
+            )
+        }
+
+        composable(
+            route = "contact/{listingId}",
+            arguments = listOf(navArgument("listingId") { type = NavType.IntType })
         ) {
-            MarketListingDetailsScreen(onBack = { navController.popBackStack() })
+            MarketContactSellerScreen(onBack = { navController.popBackStack() })
         }
     }
 }

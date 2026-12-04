@@ -19,6 +19,7 @@ import java.util.Locale
 @Composable
 fun MarketListingDetailsScreen(
     onBack: () -> Unit,
+    onContactSeller: () -> Unit = {},
     viewModel: MarketListingDetailsViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,6 +69,13 @@ fun MarketListingDetailsScreen(
                                                 SimpleDateFormat("d MMM yyyy", Locale.getDefault())
                                                     .format(Date(it.dateAdded))
                                     )
+                                }
+                                Spacer(Modifier.height(16.dp))
+                                Button(
+                                    onClick = onContactSeller,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text("Contact seller")
                                 }
                             }
                         }
