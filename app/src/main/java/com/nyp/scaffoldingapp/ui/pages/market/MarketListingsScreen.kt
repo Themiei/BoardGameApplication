@@ -16,7 +16,7 @@ import com.nyp.scaffoldingapp.data.model.market.*
 @Composable
 fun MarketListingsScreen(
     onListingClick: (Int) -> Unit,
-    viewModel: MarketOverviewViewModel = viewModel()
+    viewModel: MarketListingsViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -25,7 +25,7 @@ fun MarketListingsScreen(
 
 @Composable
 fun MarketListingsContent(
-    state: MarketOverviewUiState,
+    state: MarketListingsUiState,
     onListingClick: (Int) -> Unit,
     onRetry: () -> Unit
 ) {
