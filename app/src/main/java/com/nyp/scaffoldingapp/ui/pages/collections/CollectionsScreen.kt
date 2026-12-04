@@ -187,6 +187,7 @@ private fun NameDialog(
     val renaming = state.editingId != null
     val confirm = state.text.isNotBlank() && state.error == null
 
+    //popup dialog for renaming or creating collection
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -231,6 +232,7 @@ private fun NameDialog(
     )
 }
 
+//popup composable to delete name dialog
 @Composable
 private fun DeleteNameDialog(
     collection: GameCollection,
@@ -272,7 +274,7 @@ private fun nameErrorMessage(error: NameError): String = when (error) {
     NameError.TAKEN -> "Name has already been taken"
 }
 
-
+//list displayed on main page
 @Composable
 fun CollectionsList(
     summaries: List<CollectionSummary>,

@@ -58,6 +58,7 @@ fun LogPlayScreen(gameId : Int, onDone : () -> Unit, modifier: Modifier = Modifi
             )
         }
     ) { padding ->
+        //form: main things use outline text fields
         Column(
             modifier = Modifier
                 .padding(padding)

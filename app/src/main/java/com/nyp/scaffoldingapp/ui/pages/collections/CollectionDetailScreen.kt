@@ -55,6 +55,7 @@ fun CollectionDetailScreen(collectionId: Int, onBack: () -> Unit, onOpenGame: (I
 
     val lastRemoved by viewModel.lastRemoved.collectAsState()
 
+    //coroutine to remove and undo the remove
     LaunchedEffect(lastRemoved) {
         val game = lastRemoved ?: return@LaunchedEffect
         val result = snackbarHost.showSnackbar(
@@ -86,6 +87,7 @@ fun CollectionDetailScreen(collectionId: Int, onBack: () -> Unit, onOpenGame: (I
         snackbarHost = { SnackbarHost(snackbarHost) }
     ) { padding ->
         when (val current = state) {
+            //NotFound page
             is CollectionDetailState.NotFound -> Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -97,7 +99,9 @@ fun CollectionDetailScreen(collectionId: Int, onBack: () -> Unit, onOpenGame: (I
                 Button(onClick = onBack) { Text("Back") }
             }
 
+            //CollectionData Loaded Screen
             is CollectionDetailState.Content ->
+                //Handle case if collection data is empty
                 if (current.games.isEmpty()) {
                     val colName = current.collection.name
 
@@ -111,6 +115,7 @@ fun CollectionDetailScreen(collectionId: Int, onBack: () -> Unit, onOpenGame: (I
                         Text("No games in $colName yet")
                     }
                 } else {
+                    //If collection isn't empty
                     LazyColumn(modifier = Modifier.padding(padding)) {
                         items(current.games, key = { it.game.id }) { row ->
 

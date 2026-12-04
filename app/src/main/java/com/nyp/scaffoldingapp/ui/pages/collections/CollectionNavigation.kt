@@ -9,6 +9,7 @@ import androidx.navigation.navArgument
 
 
 object CollectionsRoutes {
+    //address for nav
     const val OVERVIEW = "collections"
     const val DETAIL = "collection/{collectionId}"
     const val ARG_COLLECTION_ID = "collectionId"
@@ -33,6 +34,7 @@ fun CollectionsNavHost(navController: NavHostController) {
 
 
         ) {
+        //registers intended composables into navgraph
         composable(CollectionsRoutes.OVERVIEW) {
             CollectionsScreen(
                 onOpenCollection = { id -> navController.navigate(CollectionsRoutes.detail(id)) }

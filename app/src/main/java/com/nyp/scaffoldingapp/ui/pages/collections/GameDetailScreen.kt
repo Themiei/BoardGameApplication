@@ -84,12 +84,14 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
         },
     ) { padding ->
         when (val current = state) {
+            //not found branch for when game does not have a list
             is GameDetailState.NotFound ->
                 Column(){
                     Text("This game no longer exists")
                     Button(onClick = onBack) { Text("Back") }
                 }
 
+            //if the game is found
             is GameDetailState.Content -> {
                 LazyColumn(
                     modifier = Modifier.padding(padding),
@@ -102,6 +104,7 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
+                            //async image call, uses coil3
                             AsyncImage(
                                 model = current.game.thumbnailURL,
                                 contentDescription = null,
@@ -146,6 +149,7 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
                     }
                 }
                 if (showSheet) {
+                    //display button to add or remove from a collection
                     ModalBottomSheet(onDismissRequest =
                         {
                             showSheet = false

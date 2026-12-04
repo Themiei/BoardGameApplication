@@ -84,6 +84,7 @@ fun AccountScreen(modifier: Modifier = Modifier) {
 
 }
 
+//Screen to pick profile
 @Composable
 fun ProfilePicker(accounts: List<Account>, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     if (accounts.isEmpty()) {
@@ -109,6 +110,7 @@ fun ProfilePicker(accounts: List<Account>, onSelect: (Int) -> Unit, modifier: Mo
     }
 }
 
+//Row to display 1 profile
 @Composable
 private fun ProfileRow(account: Account, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
@@ -174,6 +176,7 @@ fun ProfileView(account : Account,
     }
 }
 
+//popup dialog to edit name
 @Composable
 fun EditNameDialog(state : EditDialogState,
                    onTextChange: (String) -> Unit,
