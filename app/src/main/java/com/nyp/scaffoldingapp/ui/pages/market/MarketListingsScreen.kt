@@ -2,12 +2,14 @@ package com.nyp.scaffoldingapp.ui.pages.market
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -15,7 +17,7 @@ import com.nyp.scaffoldingapp.data.model.market.*
 
 @Composable
 fun MarketListingsScreen(
-    onListingClick: (Int) -> Unit,
+    onListingClick: (Int) -> Unit = {},
     viewModel: MarketListingsViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -37,7 +39,13 @@ fun MarketListingsContent(
             Button(onClick = onRetry) { Text("Retry") }
         }
 
-        is MarketListingsUiState.Success -> LazyColumn {
+        is MarketListingsUiState.Success -> LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             items(state.listings, key = { it.id }) { listing ->
                 ListingCard(listing, onClick = { onListingClick(listing.id) })
             }
@@ -52,14 +60,23 @@ fun ListingCard(listing: MarketListing, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp)
             .clickable(onClick = onClick)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(12.dp)) {
             // TODO: thumbnail from info.thumbnailUrl
-            Text(info.displayTitle, style = MaterialTheme.typography.titleMedium)
+            Text(
+                info.displayTitle,
+                style = MaterialTheme.typography.titleMedium,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
             Text("$%.2f".format(info.price))
-            Text("${info.condition} · ${info.seller}")
+            Text(
+                "${info.condition} · ${info.seller}",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Text(info.status.name)
         }
     }
