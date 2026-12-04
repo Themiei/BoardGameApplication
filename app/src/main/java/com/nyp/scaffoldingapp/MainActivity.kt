@@ -94,8 +94,6 @@ fun AppScaffold() {
                 Tab.PAGE2 -> Page2()
                 Tab.ACCOUNTS -> AccountScreen()
                 Tab.COLLECTIONS -> CollectionsNavHost(collectionsNav)
-
-
             }
         }
     }
