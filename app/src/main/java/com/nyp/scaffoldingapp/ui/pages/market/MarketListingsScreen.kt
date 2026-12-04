@@ -9,10 +9,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.nyp.scaffoldingapp.data.model.market.*
 
 @Composable
@@ -62,8 +64,15 @@ fun ListingCard(listing: MarketListing, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(onClick = onClick)
     ) {
+        AsyncImage(
+            model = info.thumbnailUrl,
+            contentDescription = info.displayTitle,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+        )
         Column(modifier = Modifier.padding(12.dp)) {
-            // TODO: thumbnail from info.thumbnailUrl
             Text(
                 info.displayTitle,
                 style = MaterialTheme.typography.titleMedium,

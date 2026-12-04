@@ -9,9 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import com.nyp.scaffoldingapp.data.model.overview.GameListing
 
 @Composable
@@ -34,7 +36,6 @@ fun OverviewGamesScreen(
                 modifier = Modifier.padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                // Filled when sorting is on, outlined when off
                 if (state.isTrending) {
                     Button(onClick = viewModel::toggleTrending) { Text("Trending") }
                 } else {
@@ -49,7 +50,6 @@ fun OverviewGamesScreen(
                 }
             }
 
-            // A new key starts the list at the top after sorting
             key(state.isTrending) {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -74,8 +74,15 @@ fun GameCard(game: GameListing, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(onClick = onClick)
     ) {
+        AsyncImage(
+            model = info.thumbnailUrl,
+            contentDescription = info.name,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(160.dp)
+        )
         Column(modifier = Modifier.padding(12.dp)) {
-            // TODO: thumbnail from info.thumbnailUrl
             Text(info.name, style = MaterialTheme.typography.titleMedium)
         }
     }
