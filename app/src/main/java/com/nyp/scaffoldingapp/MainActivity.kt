@@ -17,6 +17,7 @@ import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
 import com.nyp.scaffoldingapp.ui.pages.accounts.AccountScreen
+import com.nyp.scaffoldingapp.ui.pages.market.MarketListingsScreen
 
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 
@@ -26,7 +27,7 @@ import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
  */
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
     PAGE1("Page 1", R.drawable.ic_home),
-    PAGE2("Page 2", R.drawable.ic_email),
+    MARKET("Market", R.drawable.ic_email),
     ACCOUNTS("Accounts", R.drawable.ic_list),
     COLLECTIONS("Collections", R.drawable.ic_star)
 }
@@ -87,11 +88,9 @@ fun AppScaffold() {
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
                 Tab.PAGE1 -> Page1()
-                Tab.PAGE2 -> Page2()
+                Tab.MARKET -> MarketListingsScreen(onListingClick = {})
                 Tab.ACCOUNTS -> AccountScreen()
                 Tab.COLLECTIONS -> CollectionsNavHost(collectionsNav)
-
-
             }
         }
     }
