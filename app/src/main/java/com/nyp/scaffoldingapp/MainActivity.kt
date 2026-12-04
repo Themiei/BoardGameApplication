@@ -18,6 +18,7 @@ import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
 import com.nyp.scaffoldingapp.ui.pages.accounts.AccountScreen
 import com.nyp.scaffoldingapp.ui.pages.market.MarketNavHost
+import com.nyp.scaffoldingapp.ui.pages.overview.OverviewGamesScreen
 
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 
@@ -26,7 +27,7 @@ import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
  * and the navigation bar updates itself.
  */
 enum class Tab(val label: String, @DrawableRes val icon: Int) {
-    PAGE1("Page 1", R.drawable.ic_home),
+    OVERVIEW("Overview", R.drawable.ic_home),
     MARKET("Market", R.drawable.ic_email),
     ACCOUNTS("Accounts", R.drawable.ic_list),
     COLLECTIONS("Collections", R.drawable.ic_star)
@@ -56,13 +57,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppScaffold() {
     // rememberSaveable, not remember: the selected tab must survive a rotation.
-    var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
+    var selectedTab by rememberSaveable { mutableStateOf(Tab.OVERVIEW) }
     val collectionsNav = rememberNavController()
     val marketNav = rememberNavController()
 
-    BackHandler(enabled = selectedTab != Tab.PAGE1)
+    BackHandler(enabled = selectedTab != Tab.OVERVIEW)
     {
-        selectedTab = Tab.PAGE1
+        selectedTab = Tab.OVERVIEW
     }
 
     Scaffold(
@@ -92,7 +93,7 @@ fun AppScaffold() {
         // the navigation bar.
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
-                Tab.PAGE1 -> Page1()
+                Tab.OVERVIEW -> OverviewGamesScreen()
                 Tab.MARKET -> MarketNavHost(marketNav)
                 Tab.ACCOUNTS -> AccountScreen()
                 Tab.COLLECTIONS -> CollectionsNavHost(collectionsNav)
