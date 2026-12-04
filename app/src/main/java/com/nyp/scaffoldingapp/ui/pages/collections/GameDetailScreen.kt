@@ -2,11 +2,14 @@ package com.nyp.scaffoldingapp.ui.pages.collections
 
 import android.content.Context
 import android.text.format.DateUtils
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,10 +18,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,6 +32,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +47,8 @@ import coil.compose.AsyncImage
 import com.nyp.scaffoldingapp.data.model.collections.GameCollection
 import com.nyp.scaffoldingapp.data.model.collections.GameRef
 import com.nyp.scaffoldingapp.data.model.collections.PlaySession
+import kotlin.collections.getValue
+import kotlin.getValue
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,6 +56,8 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
 
     val viewModel: GameDetailViewModel = viewModel(factory = GameDetailViewModel.factory(gameId))
     val state by viewModel.state.collectAsState()
+
+    var showSheet by rememberSaveable { mutableStateOf(false) }
 
     val title = when (val current = state) {
         is GameDetailState.NotFound -> "Game"
@@ -77,14 +90,18 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
                     Button(onClick = onBack) { Text("Back") }
                 }
 
-            is GameDetailState.Content ->
-                LazyColumn(modifier = Modifier.padding(padding),
+            is GameDetailState.Content -> {
+                LazyColumn(
+                    modifier = Modifier.padding(padding),
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     item {
 
-                        Row(modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
                             AsyncImage(
                                 model = current.game.thumbnailURL,
                                 contentDescription = null,
@@ -101,9 +118,16 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
 
-                                )
+                                    )
                                 Button(onClick = onLogPlay) {
                                     Text("Log Play")
+                                }
+                                OutlinedButton(
+                                    onClick =
+                                        {
+                                            showSheet = true
+                                        }) {
+                                    Text("Manage collections")
                                 }
                             }
                         }
@@ -121,6 +145,33 @@ fun GameDetailScreen(gameId: Int, onBack: () -> Unit, onLogPlay: () -> Unit, mod
                         }
                     }
                 }
+                if (showSheet) {
+                    ModalBottomSheet(onDismissRequest =
+                        {
+                            showSheet = false
+                        }) {
+                        Text("Collections", style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                        current.allCollections.forEach { collection ->
+                            val checked = current.collections.any { it.id == collection.id }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { viewModel.setInCollection(collection.id, !checked) }
+                                    .padding(horizontal = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(checked = checked, onCheckedChange =
+                                    {
+                                        viewModel.setInCollection(collection.id, it)
+                                    })
+                                Text(collection.name)
+                            }
+                        }
+                        Spacer(Modifier.height(24.dp))
+                    }
+                }
+            }
         }
     }
 }

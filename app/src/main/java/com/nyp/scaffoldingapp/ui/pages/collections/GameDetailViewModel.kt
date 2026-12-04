@@ -26,6 +26,14 @@ class GameDetailViewModel private constructor(
         repo.data.map(::buildState)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), buildState(repo.data.value))
 
+
+
+    fun setInCollection(collectionId: Int, include: Boolean) {
+        val game = (state.value as? GameDetailState.Content)?.game ?: return
+        if (include) repo.addGameToCollection(game, collectionId)
+        else repo.removeGameFromCollection(game.id, collectionId)
+    }
+
     private fun buildState(snapshot: CollectionData): GameDetailState {
         val game = snapshot.games.find { it.id == gameId }
             ?: return GameDetailState.NotFound
@@ -35,8 +43,9 @@ class GameDetailViewModel private constructor(
             .sortedByDescending { it.datePlayed }
 
         val collections = snapshot.collectionsContaining(gameId)
+        val allCollections = snapshot.collections.sortedBy { it.type }
 
-        return GameDetailState.Content(game, plays, collections)
+        return GameDetailState.Content(game, plays, collections, allCollections)
     }
 
     companion object {
@@ -53,7 +62,8 @@ sealed interface GameDetailState {
     data class Content(
         val game: GameRef,
         val plays: List<PlaySession>,
-        val collections: List<GameCollection>
+        val collections: List<GameCollection>,
+        val allCollections: List<GameCollection>
     ) : GameDetailState
     data object NotFound : GameDetailState
 }
