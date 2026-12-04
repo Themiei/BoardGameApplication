@@ -30,12 +30,23 @@ fun OverviewGamesScreen(
         }
 
         is OverviewGamesUiState.Success -> Column(modifier = Modifier.fillMaxSize()) {
-            // Filled when sorting is on, outlined when off
-            val buttonModifier = Modifier.padding(horizontal = 8.dp)
-            if (state.isTrending) {
-                Button(viewModel::toggleTrending, buttonModifier) { Text("Trending") }
-            } else {
-                OutlinedButton(viewModel::toggleTrending, buttonModifier) { Text("Trending") }
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Filled when sorting is on, outlined when off
+                if (state.isTrending) {
+                    Button(onClick = viewModel::toggleTrending) { Text("Trending") }
+                } else {
+                    OutlinedButton(onClick = viewModel::toggleTrending) { Text("Trending") }
+                }
+
+                Button(
+                    onClick = { viewModel.surpriseMe()?.let(onGameClick) },
+                    enabled = state.games.isNotEmpty()
+                ) {
+                    Text("Surprise Me")
+                }
             }
 
             // A new key starts the list at the top after sorting

@@ -62,4 +62,7 @@ class OverviewGamesViewModel : ViewModel() {
 
         _uiState.value = OverviewGamesUiState.Success(games, trending)
     }
+
+    fun surpriseMe(): Int? = allGames.randomOrNull()?.id
 }
+
