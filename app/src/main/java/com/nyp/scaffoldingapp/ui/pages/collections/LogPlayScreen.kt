@@ -63,7 +63,8 @@ fun LogPlayScreen(gameId : Int, onDone : () -> Unit, modifier: Modifier = Modifi
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             OutlinedTextField(
                 value = form.durationText,

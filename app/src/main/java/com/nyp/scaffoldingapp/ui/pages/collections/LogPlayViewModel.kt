@@ -42,7 +42,7 @@ class LogPlayViewModel private constructor (
 
     private fun updatePlayers(players: List<String>) {
         _form.update { current ->
-            val winner = current.winner?.takeIf { it -> players.any { it.trim().equals(it, ignoreCase = true) } }
+            val winner = current.winner?.takeIf { w -> players.any { it.trim().equals(w, ignoreCase = true) } }
             current.copy(
                 players = players,
                 winner = winner,
