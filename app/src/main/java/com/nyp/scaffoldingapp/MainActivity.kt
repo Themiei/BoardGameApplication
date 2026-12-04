@@ -17,7 +17,7 @@ import com.nyp.scaffoldingapp.ui.pages.*
 import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
 import com.nyp.scaffoldingapp.ui.pages.accounts.AccountScreen
-import com.nyp.scaffoldingapp.ui.pages.market.MarketListingsScreen
+import com.nyp.scaffoldingapp.ui.pages.market.MarketNavHost
 
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 
@@ -58,6 +58,7 @@ fun AppScaffold() {
     // rememberSaveable, not remember: the selected tab must survive a rotation.
     var selectedTab by rememberSaveable { mutableStateOf(Tab.PAGE1) }
     val collectionsNav = rememberNavController()
+    val marketNav = rememberNavController()
 
     BackHandler(enabled = selectedTab != Tab.PAGE1)
     {
@@ -92,7 +93,7 @@ fun AppScaffold() {
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
                 Tab.PAGE1 -> Page1()
-                Tab.MARKET -> MarketListingsScreen(onListingClick = {})
+                Tab.MARKET -> MarketNavHost(marketNav)
                 Tab.ACCOUNTS -> AccountScreen()
                 Tab.COLLECTIONS -> CollectionsNavHost(collectionsNav)
             }
