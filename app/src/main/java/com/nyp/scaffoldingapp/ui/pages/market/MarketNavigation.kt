@@ -1,7 +1,7 @@
 package com.nyp.scaffoldingapp.ui.pages.market
 
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -14,12 +14,13 @@ fun MarketNavigation(navController: NavHostController) {
     NavHost(
         navController = navController,
         startDestination = "listings",
-        enterTransition = { EnterTransition.None },
-        exitTransition = { ExitTransition.None },
-        popEnterTransition = { EnterTransition.None },
-        popExitTransition = { ExitTransition.None }
+        // Opening: both screens move left, so details come from the right
+        enterTransition = { slideIntoContainer(SlideDirection.Left, tween(300)) },
+        exitTransition = { slideOutOfContainer(SlideDirection.Left, tween(300)) },
+        // Going back: both screens move right
+        popEnterTransition = { slideIntoContainer(SlideDirection.Right, tween(300)) },
+        popExitTransition = { slideOutOfContainer(SlideDirection.Right, tween(300)) }
     ) {
-        // The grid
         composable("listings") {
             MarketListingsScreen(
                 onListingClick = { id ->
@@ -28,7 +29,6 @@ fun MarketNavigation(navController: NavHostController) {
             )
         }
 
-        // The details of one listing
         composable(
             route = "listing/{listingId}",
             arguments = listOf(navArgument("listingId") { type = NavType.IntType })
