@@ -71,10 +71,6 @@ fun AppScaffold() {
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
                         icon = {
-                            // Icon() tints the image with the theme colour,
-                            // which is what gives you selected / unselected
-                            // states for free. Use Image() instead if you
-                            // want the picture's own colours.
                             Icon(
                                 painter = painterResource(tab.icon),
                                 contentDescription = tab.label
@@ -99,5 +95,4 @@ fun AppScaffold() {
             }
         }
     }
-    //val memberships = UserApi.fetchData("users", 1, "memberships", ::parseMembership)
 }
