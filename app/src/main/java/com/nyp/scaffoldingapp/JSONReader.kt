@@ -172,14 +172,18 @@ fun parseBaseListingInfo(json: JSONObject) = BaseListingInfo(
     status = ListingStatus.valueOf(json.getString("status").uppercase()),
     displayTitle = json.getString("displayTitle"),
     price = json.getDouble("price"),
-    condition = json.getString("condition"),
+    condition = Condition.valueOf(
+        json.getString("condition").uppercase().replace(" ", "_").replace("-", "_")
+    ),
     seller = json.getString("seller"),
     thumbnailUrl = json.getString("thumbnailUrl")
 )
 
 fun parseDetailedListingInfo(json: JSONObject) = DetailedListingInfo(
     description = json.getString("description"),
-    meetupLocation = json.getString("meetupLocation")
+    meetupLocation = json.getString("meetupLocation"),
+    payment = Payment.valueOf(json.getString("payment").uppercase()),
+    dateAdded = json.getLong("dateAdded")
 )
 
 fun parseGameListing(json: JSONObject) = GameListing(
@@ -205,11 +209,18 @@ fun parseDetailedInformation(json: JSONObject) = DetailedInformation(
     creator = json.getString("creator"),
     artist = json.getString("artist"),
     publisher = json.getString("publisher"),
+    type = GameType.valueOf(json.getString("type").uppercase()),
+    categories = json.getJSONArray("categories").let { array ->
+        (0 until array.length()).map { array.getString(it) }
+    },
     players = json.getString("players"),
     playingTime = json.getString("playingTime"),
     age = json.getInt("age"),
     weight = json.getDouble("weight"),
     subtitle = json.getString("subtitle"),
     description = json.getString("description"),
-    retailPrice = json.getDouble("retailPrice")
+    retailPrice = json.getDouble("retailPrice"),
+    rating = json.getDouble("rating"),
+    reviewCount = json.getInt("reviewCount"),
+    trendingRank = json.getInt("trendingRank")
 )
