@@ -13,3 +13,5 @@ Gabriel:
     GameRow
     Skeleton
     LoadStates
+
+Data is served from https://v8xafi.mockapi.dog/
