@@ -18,7 +18,7 @@ import com.nyp.scaffoldingapp.ui.theme.ScaffoldingTheme
 import com.nyp.scaffoldingapp.data.model.accounts.ThemeSetting
 import com.nyp.scaffoldingapp.ui.pages.accounts.AccountScreen
 import com.nyp.scaffoldingapp.ui.pages.market.MarketNavHost
-import com.nyp.scaffoldingapp.ui.pages.overview.OverviewGamesScreen
+import com.nyp.scaffoldingapp.ui.pages.overview.GamesNavHost
 
 import com.nyp.scaffoldingapp.ui.pages.collections.CollectionsNavHost
 
@@ -60,6 +60,7 @@ fun AppScaffold() {
     var selectedTab by rememberSaveable { mutableStateOf(Tab.OVERVIEW) }
     val collectionsNav = rememberNavController()
     val marketNav = rememberNavController()
+    val gamesNav = rememberNavController()
 
     BackHandler(enabled = selectedTab != Tab.OVERVIEW)
     {
@@ -89,7 +90,7 @@ fun AppScaffold() {
         // the navigation bar.
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (selectedTab) {
-                Tab.OVERVIEW -> OverviewGamesScreen()
+                Tab.OVERVIEW -> GamesNavHost(gamesNav)
                 Tab.MARKET -> MarketNavHost(marketNav)
                 Tab.ACCOUNTS -> AccountScreen()
                 Tab.COLLECTIONS -> CollectionsNavHost(collectionsNav)
